@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tik tik color list - NUMI Components</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        /* CSS reset & base */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            overflow: hidden; 
+            background: #fff; 
+            color: #1d1d1f; 
+        }
+        
+        /* Left Column (Sidebar) */
+        .sidebar { 
+            width: 50%; 
+            padding: 4rem; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            border-right: 1px solid #eaeaea; 
+            z-index: 10; 
+            background: white; 
+        }
+        .breadcrumbs { 
+            font-size: 0.85rem; 
+            color: #86868b; 
+            margin-bottom: 3rem; 
+            display: flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            font-weight: 500; 
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #86868b; }
+        .breadcrumbs a { color: #86868b; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #1d1d1f; }
+        .section-title { 
+            font-size: 0.8rem; 
+            font-weight: 600; 
+            color: #86868b; 
+            letter-spacing: 0.05em; 
+            text-transform: uppercase; 
+            margin-bottom: 1rem; 
+        }
+        .description { 
+            font-size: 1.15rem; 
+            line-height: 1.65; 
+            color: #1d1d1f; 
+            margin-bottom: 3rem; 
+            max-width: 600px; 
+            font-weight: 400; 
+        }
+        
+        .dependencies { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .dep-tag { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            background: #f5f5f7; 
+            border: 1px solid #e5e5e7; 
+            padding: 0.4rem 0.75rem; 
+            border-radius: 8px; 
+            font-size: 0.85rem; 
+            font-weight: 500; 
+            color: #1d1d1f; 
+        }
+        
+        /* Right Column (Preview Area) */
+        .preview-wrapper { 
+            width: 50%; 
+            position: relative; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+            background-color: #e2e5eb;
+            transition: background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        /* Action Buttons */
+        .actions { 
+            position: absolute; 
+            top: 1.5rem; 
+            right: 1.5rem; 
+            display: flex; 
+            gap: 0.25rem; 
+            z-index: 100; 
+            background: rgba(0, 0, 0, 0.15); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.25rem; 
+            border-radius: 10px; 
+            border: 1px solid rgba(255,255,255,0.2); 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+        }
+        .action-btn { 
+            width: 36px; 
+            height: 36px; 
+            border: none; 
+            background: transparent; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: #ffffff; 
+            transition: background 0.2s, transform 0.1s; 
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.2); }
+        .action-btn:active { transform: scale(0.92); }
+        .action-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+        
+        /* Interactive List Showcase Container */
+        .showcase-stage {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 3.5rem;
+            position: relative;
+            user-select: none;
+        }
+
+        /* Scrolling items container */
+        .items-scroll-container {
+            width: 60%;
+            height: 100%;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            padding: 40vh 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2.2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .items-scroll-container::-webkit-scrollbar {
+            width: 0px;
+        }
+        .items-scroll-container {
+            scrollbar-width: none;
+        }
+
+        /* Individual List Item */
+        .list-item-row {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+            opacity: 0.25;
+            transform: scale(0.95);
+            transform-origin: left center;
+        }
+
+        .list-item-row.active {
+            opacity: 1;
+            transform: scale(1.06);
+        }
+
+        /* Thinner and one size bigger text */
+        .item-title {
+            font-size: 3.2rem;
+            font-weight: 400;
+            color: #000000;
+            letter-spacing: -0.03em;
+            white-space: nowrap;
+            transition: font-weight 0.2s;
+        }
+
+        .list-item-row.active .item-title {
+            font-weight: 500;
+        }
+
+        .item-badge {
+            background: rgba(0, 0, 0, 0.12);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            padding: 0.35rem 0.85rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.75);
+            white-space: nowrap;
+        }
+
+        .item-date {
+            font-size: 0.88rem;
+            font-family: monospace;
+            font-weight: 400;
+            color: rgba(0, 0, 0, 0.55);
+            white-space: nowrap;
+        }
+
+        /* Right Floating Card Preview - Square Card with Smooth Curved Corners */
+        .preview-card-wrapper {
+            width: 340px;
+            max-width: 90%;
+            height: 340px;
+            aspect-ratio: 1 / 1;
+            position: relative;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-card {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22), 0 4px 14px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s ease;
+            padding: 0;
+        }
+
+        .preview-card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+            transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Toast message */
+        .toast-msg {
+            position: absolute;
+            top: 5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: #1d1d1f;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 200;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 75vh; }
+            .showcase-stage { padding: 0 1.5rem; flex-direction: column-reverse; justify-content: center; gap: 2rem; }
+            .items-scroll-container { width: 100%; height: 50%; padding: 10vh 0; }
+            .preview-card-wrapper { width: 280px; height: 280px; aspect-ratio: 1 / 1; }
+            .item-title { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-msg">Copied to clipboard</div>
+
+    <!-- Left Column (Sidebar) -->
+    <div class="sidebar">
+        <div class="breadcrumbs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+            <a href="/components">Components</a> &bull; Pro &bull; Tik tik color list
+        </div>
+        
+        <div class="section-title">Tik tik color list</div>
+        <div class="description">
+            Interactive archive scroll animation with dynamic background color transitions and draggable preview images. Features infinite scroll, GSAP animations, and sound effects for an immersive browsing experience.
+        </div>
+        
+        <div class="section-title">Dependencies</div>
+        <div class="dependencies">
+            <div class="dep-tag">GSAP</div>
+            <div class="dep-tag">Lenis</div>
+            <div class="dep-tag">framer-motion</div>
+            <div class="dep-tag">Web Audio API</div>
+        </div>
+    </div>
+
+    <!-- Right Column (Preview Area) -->
+    <div class="preview-wrapper" id="previewWrapper">
+        
+        <!-- Action Buttons -->
+        <div class="actions">
+            <button class="action-btn" id="soundToggleBtn" title="Toggle Sound (On/Off)">
+                <svg id="soundIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            </button>
+            <button class="action-btn" id="resetBtn" title="Reset Scroll">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            </button>
+            <button class="action-btn" id="copyCodeBtn" title="Copy Component Link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+            </button>
+            <button class="action-btn" id="fullscreenBtn" title="Toggle Fullscreen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                    <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+                    <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+                    <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Stage Container -->
+        <div class="showcase-stage">
+
+            <!-- Items Scrollable List -->
+            <div class="items-scroll-container" id="itemsContainer">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Preview Card -->
+            <div class="preview-card-wrapper">
+                <div class="preview-card" id="previewCard">
+                    <img id="cardImage" class="preview-card-img" 
+                         src="/images/artists/arjan.jpg" 
+                         onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80'" 
+                         alt="Arjan Dhillon" />
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        const DEFAULT_FALLBACK = "/images/artists/arjan.jpg";
+
+        const ITEMS = [
+            { title: "Arjan Dhillon", category: "Punjabi Music", date: "[01 sep]", color: "#e2e5eb", img: "/images/artists/arjan.jpg" },
+            { title: "Sidhu Moose Wala", category: "Punjabi Music", date: "[01 sep]", color: "#bf0a1c", img: "/images/artists/sidhu.jpg" },
+            { title: "Diljit Dosanjh", category: "Punjabi Music", date: "[01 sep]", color: "#8c2454", img: "/images/artists/diljit.jpg" },
+            { title: "Karan Aujla", category: "Punjabi Music", date: "[01 sep]", color: "#a68853", img: "/images/artists/karan.jpg" },
+            { title: "AP Dhillon", category: "Punjabi Music", date: "[01 sep]", color: "#d92bbf", img: "/images/artists/ap.jpg" },
+            { title: "Cheema Y", category: "Punjabi Music", date: "[01 sep]", color: "#fed01b", img: "/images/artists/cheema.jpg" },
+            { title: "Amrinder Gill", category: "Punjabi Music", date: "[01 sep]", color: "#d9232a", img: "/images/artists/amrinder.jpg" },
+            { title: "Babbu Maan", category: "Punjabi Music", date: "[01 sep]", color: "#244b7a", img: "/images/artists/babbu.jpg" },
+            { title: "B Praak", category: "Punjabi Music", date: "[01 sep]", color: "#f28c28", img: "/images/artists/bpraak.jpg" },
+            { title: "Harrdy Sandhu", category: "Punjabi Music", date: "[01 sep]", color: "#e07a82", img: "/images/artists/harrdy.jpg" }
+        ];
+
+        // Duplicate list 3x for smooth infinite scroll effect
+        const FULL_LIST = [...ITEMS, ...ITEMS, ...ITEMS];
+
+        const container = document.getElementById('itemsContainer');
+        const previewWrapper = document.getElementById('previewWrapper');
+        const previewCard = document.getElementById('previewCard');
+        const cardImage = document.getElementById('cardImage');
+        const toast = document.getElementById('toast');
+
+        let activeIndex = -1;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // Sound generator using Web Audio API for analog tick click
+        function playTickSound() {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.04);
+                
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.04);
+            } catch (e) {}
+        }
+
+        // Render HTML elements
+        FULL_LIST.forEach((item, index) => {
+            const row = document.createElement('div');
+            row.className = 'list-item-row';
+            row.dataset.index = index;
+            row.innerHTML = `
+                <span class="item-title">${item.title}</span>
+                <span class="item-badge">${item.category}</span>
+                <span class="item-date">${item.date}</span>
+            `;
+            
+            row.addEventListener('click', () => {
+                const targetTop = row.offsetTop - container.clientHeight / 2 + row.clientHeight / 2;
+                container.scrollTo({ top: targetTop, behavior: 'smooth' });
+            });
+
+            container.appendChild(row);
+        });
+
+        const rows = document.querySelectorAll('.list-item-row');
+
+        // Scroll handler
+        function updateActiveItem() {
+            const containerCenter = container.scrollTop + container.clientHeight / 2;
+            let closestIndex = 0;
+            let minDistance = Infinity;
+
+            rows.forEach((row, idx) => {
+                const rowCenter = row.offsetTop + row.clientHeight / 2;
+                const dist = Math.abs(containerCenter - rowCenter);
+                if (dist < minDistance) {
+                    minDistance = dist;
+                    closestIndex = idx;
+                }
+            });
+
+            if (closestIndex !== activeIndex) {
+                activeIndex = closestIndex;
+                const itemData = FULL_LIST[activeIndex];
+
+                rows.forEach((r, idx) => {
+                    if (idx === activeIndex) {
+                        r.classList.add('active');
+                    } else {
+                        r.classList.remove('active');
+                    }
+                });
+
+                // Update Background Color
+                previewWrapper.style.backgroundColor = itemData.color;
+
+                // Update Card Image directly
+                if (cardImage && itemData.img) {
+                    cardImage.src = itemData.img;
+                }
+
+                // GSAP card subtle spring bump
+                gsap.fromTo(previewCard, 
+                    { scale: 0.95, rotate: -1.5 },
+                    { scale: 1, rotate: 0, duration: 0.45, ease: "back.out(1.7)" }
+                );
+
+                gsap.fromTo(cardImage, 
+                    { scale: 1.1, opacity: 0.75 },
+                    { scale: 1, opacity: 1, duration: 0.35, ease: "power2.out" }
+                );
+
+                playTickSound();
+            }
+
+            // Infinite loop check
+            const maxScroll = container.scrollHeight - container.clientHeight;
+            if (container.scrollTop <= 5) {
+                container.scrollTop = container.scrollHeight / 3;
+            } else if (container.scrollTop >= maxScroll - 5) {
+                container.scrollTop = container.scrollHeight / 3;
+            }
+        }
+
+        container.addEventListener('scroll', updateActiveItem);
+        
+        // Initial scroll position
+        setTimeout(() => {
+            container.scrollTop = container.scrollHeight / 3;
+            updateActiveItem();
+        }, 100);
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // Sound button
+        const soundBtn = document.getElementById('soundToggleBtn');
+        soundBtn.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundBtn.style.opacity = soundEnabled ? '1' : '0.4';
+            showToast(soundEnabled ? 'Sound Enabled' : 'Sound Muted');
+        });
+
+        // Reset button
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            container.scrollTo({ top: container.scrollHeight / 3, behavior: 'smooth' });
+            showToast('Reset list');
+        });
+
+        // Copy button
+        document.getElementById('copyCodeBtn').addEventListener('click', () => {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showToast('Link copied to clipboard');
+            });
+        });
+
+        // Fullscreen button
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        let isFullscreen = false;
+        fullscreenBtn.addEventListener('click', () => {
+            if (!isFullscreen) {
+                if (previewWrapper.requestFullscreen) previewWrapper.requestFullscreen();
+                else if (previewWrapper.webkitRequestFullscreen) previewWrapper.webkitRequestFullscreen();
+                isFullscreen = true;
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                isFullscreen = false;
+            }
+        });
+    </script>
+</body>
+</html>

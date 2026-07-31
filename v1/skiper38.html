@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Navbar V001 - NUMI Components</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #1d1d1f;
+        }
+
+        /* ── Left Sidebar (Consistent with NUMI Pages) ─────────────────── */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+        }
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #666; }
+        .breadcrumbs a { color: #888; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #111; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+        .dependencies { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #eaeaea;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ── Right Preview Canvas (50% Pane Optimized) ─────────────────── */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            background: #f5f5f7;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+        }
+
+        /* Action Buttons Toolbar */
+        .actions {
+            position: absolute;
+            top: 3.8rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.35rem;
+            z-index: 150;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+        .action-btn {
+            height: 34px;
+            padding: 0 0.65rem;
+            border: none; background: transparent;
+            border-radius: 7px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem;
+            color: #333;
+            font-size: 0.75rem; font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s, color 0.2s;
+        }
+        .action-btn:hover { background: rgba(0,0,0,0.06); color: #000; }
+        .action-btn svg { width: 15px; height: 15px; stroke-width: 2; }
+
+        /* ── Top Apple Global Header Navbar (50% Pane Responsive) ────────── */
+        .apple-navbar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 46px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+
+        .apple-nav-list {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            list-style: none;
+            gap: 0.3rem;
+        }
+
+        .apple-nav-item {
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: rgba(0, 0, 0, 0.8);
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            height: 46px;
+            white-space: nowrap;
+        }
+        .apple-nav-item:hover { color: #000000; }
+
+        .device-icon-outline {
+            width: 13px;
+            height: 16px;
+            border: 1.5px solid rgba(0, 0, 0, 0.8);
+            border-radius: 3px;
+            display: inline-block;
+            transition: border-color 0.2s;
+        }
+        .apple-nav-item:hover .device-icon-outline { border-color: #000; }
+
+        .nav-icon {
+            width: 15px;
+            height: 15px;
+            stroke: rgba(0, 0, 0, 0.8);
+            stroke-width: 1.5;
+            fill: none;
+        }
+
+        /* ── Hover Mega Menu Dropdown ─────────────────────────────────── */
+        .mega-menu-dropdown {
+            position: absolute;
+            top: 46px;
+            left: 0;
+            width: 100%;
+            background: #ffffff;
+            z-index: 90;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            padding: 2rem;
+            display: flex;
+            gap: 2.5rem;
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+            transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .mega-menu-dropdown.open {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .menu-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-col-title {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #86868b;
+            margin-bottom: 0.4rem;
+        }
+
+        .menu-big-link {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1d1d1f;
+            text-decoration: none;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+            transition: opacity 0.2s;
+        }
+        .menu-big-link:hover { opacity: 0.65; }
+
+        .menu-small-link {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1d1d1f;
+            text-decoration: none;
+            line-height: 1.5;
+            transition: opacity 0.2s;
+        }
+        .menu-small-link:hover { opacity: 0.65; }
+
+        /* Dimming Overlay Backdrop */
+        .menu-backdrop {
+            position: absolute;
+            top: 46px;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 46px);
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .menu-backdrop.show {
+            opacity: 1;
+        }
+
+        /* ── Hero Section (Proportionally Scaled for 50% Pane) ──────────── */
+        .hero-section {
+            width: 100%;
+            height: 100%;
+            padding-top: 46px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: #f5f5f7;
+            overflow: hidden;
+        }
+
+        .hero-top-tag {
+            text-align: center;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            line-height: 1.25;
+            color: #1d1d1f;
+            margin-top: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .hero-main-row {
+            display: flex;
+            width: 100%;
+            height: calc(100% - 60px);
+            position: relative;
+        }
+
+        .typography-left {
+            width: 48%;
+            padding: 1.5rem 0 2rem 1.8rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            z-index: 10;
+        }
+
+        .giant-headline {
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 0.9;
+            letter-spacing: -0.03em;
+            color: #000000;
+            text-transform: uppercase;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+        }
+
+        .hero-bottom-tag {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            line-height: 1.25;
+            color: #1d1d1f;
+            margin-top: 1rem;
+            text-transform: uppercase;
+        }
+
+        /* Right Image Frame Block (Scaled & No Collision) */
+        .image-frame-right {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 52%;
+            height: 65%;
+            background: #000000;
+            overflow: hidden;
+        }
+
+        .image-frame-right img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: contrast(105%) brightness(95%);
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .image-frame-right:hover img {
+            transform: scale(1.03);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: absolute;
+            top: 4.5rem; left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(17, 17, 17, 0.95);
+            color: #fff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+            opacity: 0; pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 200;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 75vh; }
+            .giant-headline { font-size: 2.5rem; }
+            .typography-left { width: 100%; padding-left: 1.5rem; }
+            .image-frame-right { width: 100%; height: 260px; position: relative; }
+            .mega-menu-dropdown { flex-direction: column; gap: 1.5rem; padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left Sidebar (Consistent with NUMI UI standard layout) ─────────────── -->
+<div class="sidebar">
+    <div class="breadcrumbs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <a href="/components">Components</a> &bull; Free &bull; OG NavBars
+    </div>
+
+    <div class="section-title">Apple Navbar V001</div>
+    <div class="description">
+        A sophisticated Apple-style navigation bar with smooth dropdown menus, mobile responsiveness, and elegant animations. Features hover-triggered mega menus with staggered animations and a mobile hamburger menu.
+    </div>
+
+    <div class="section-title">Dependencies</div>
+    <div class="dependencies">
+        <div class="dep-tag">framer-motion</div>
+        <div class="dep-tag">react</div>
+        <div class="dep-tag">tailwindcss</div>
+        <div class="dep-tag">lucide-react</div>
+    </div>
+</div>
+
+<!-- ── Right Preview Canvas ────────────────────────────────────────────────── -->
+<div class="preview-wrapper" id="previewWrapper">
+
+    <!-- Action Toolbar (Replay, Copy Link, Fullscreen) -->
+    <div class="actions">
+        <button class="action-btn" id="replayBtn" title="Close Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="copyBtn" title="Copy Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 2-2v-3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Link copied to clipboard!</div>
+
+    <!-- ── Top Apple Global Header (Matching Reference Layout) ────────── -->
+    <header class="apple-navbar" id="appleNavbar">
+        <ul class="apple-nav-list">
+            <li>
+                <a href="#" class="apple-nav-item" title="Device">
+                    <span class="device-icon-outline"></span>
+                </a>
+            </li>
+            <li><a href="#" class="apple-nav-item nav-trigger" data-menu="store">Store</a></li>
+            <li><a href="#" class="apple-nav-item nav-trigger" data-menu="mac">Mac</a></li>
+            <li><a href="#" class="apple-nav-item nav-trigger" data-menu="ipad">iPad</a></li>
+            <li><a href="#" class="apple-nav-item nav-trigger" data-menu="iphone">iPhone</a></li>
+            <li><a href="#" class="apple-nav-item nav-trigger" data-menu="watch">Watch</a></li>
+            <li><a href="#" class="apple-nav-item nav-trigger" data-menu="airpods">AirPods</a></li>
+            <li><a href="#" class="apple-nav-item nav-trigger" data-menu="vision">Vision</a></li>
+            <li><a href="#" class="apple-nav-item">Support</a></li>
+            <li>
+                <a href="#" class="apple-nav-item" title="Search">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="apple-nav-item" title="Shopping Bag">
+                    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                </a>
+            </li>
+        </ul>
+    </header>
+
+    <!-- Dimming Background Overlay -->
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+
+    <!-- ── Hover Mega Menu Dropdown ──────────────────────────────────── -->
+    <div class="mega-menu-dropdown" id="megaMenu">
+        <!-- Col 1: Shop Header & Big Links -->
+        <div class="menu-col">
+            <div class="menu-col-title">Shop</div>
+            <a href="#" class="menu-big-link">Shop the latest</a>
+            <a href="#" class="menu-big-link">Mac</a>
+            <a href="#" class="menu-big-link">iPad</a>
+            <a href="#" class="menu-big-link">iPhone</a>
+            <a href="#" class="menu-big-link">Watch</a>
+            <a href="#" class="menu-big-link">AirPods</a>
+            <a href="#" class="menu-big-link">Vision</a>
+        </div>
+
+        <!-- Col 2: Quick Links -->
+        <div class="menu-col">
+            <div class="menu-col-title">Quick Links</div>
+            <a href="#" class="menu-small-link">find a store</a>
+            <a href="#" class="menu-small-link">Help me choose</a>
+            <a href="#" class="menu-small-link">Check order status</a>
+            <a href="#" class="menu-small-link">Contact us</a>
+        </div>
+
+        <!-- Col 3: Shop Special Features -->
+        <div class="menu-col">
+            <div class="menu-col-title">Shop Special Features</div>
+            <a href="#" class="menu-small-link">find a store</a>
+            <a href="#" class="menu-small-link">Help me choose</a>
+            <a href="#" class="menu-small-link">Check order status</a>
+            <a href="#" class="menu-small-link">Contact us</a>
+        </div>
+    </div>
+
+    <!-- ── Hero Section (Matching Reference Screenshot) ──────────── -->
+    <div class="hero-section">
+        <div class="hero-top-tag">
+            REQUIRES A WONDERER<br>KNOW ONE
+        </div>
+
+        <div class="hero-main-row">
+            <div class="typography-left">
+                <h1 class="giant-headline">
+                    THOSE<br>
+                    ENCHANTED<br>
+                    LOST<br>
+                    CHARMS
+                </h1>
+                <div class="hero-bottom-tag">
+                    REQUIRES A WONDERER<br>KNOW ONE
+                </div>
+            </div>
+
+            <!-- Bottom-Right High Fashion Editorial Image Frame Block -->
+            <div class="image-frame-right">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=90" alt="High Fashion Editorial Model">
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const navTriggers = document.querySelectorAll(".nav-trigger");
+    const megaMenu = document.getElementById("megaMenu");
+    const menuBackdrop = document.getElementById("menuBackdrop");
+    const appleNavbar = document.getElementById("appleNavbar");
+
+    let isMenuOpen = false;
+
+    function openMenu() {
+        megaMenu.classList.add("open");
+        menuBackdrop.classList.add("show");
+        isMenuOpen = true;
+    }
+
+    function closeMenu() {
+        megaMenu.classList.remove("open");
+        menuBackdrop.classList.remove("show");
+        isMenuOpen = false;
+    }
+
+    navTriggers.forEach(trigger => {
+        trigger.addEventListener("mouseenter", openMenu);
+    });
+
+    appleNavbar.addEventListener("mouseleave", (e) => {
+        const rect = megaMenu.getBoundingClientRect();
+        if (e.clientY > rect.bottom || e.clientY < 0) {
+            closeMenu();
+        }
+    });
+
+    megaMenu.addEventListener("mouseleave", closeMenu);
+    menuBackdrop.addEventListener("mouseenter", closeMenu);
+
+    // Toolbar Actions
+    document.getElementById("replayBtn").addEventListener("click", closeMenu);
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            const toast = document.getElementById("toast");
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2000);
+        }).catch(err => console.error("Copy failed", err));
+    });
+
+    document.getElementById("fsBtn").addEventListener("click", () => {
+        const elem = document.getElementById("previewWrapper");
+        if (!document.fullscreenElement) {
+            elem.requestFullscreen().catch(err => alert(`Error entering fullscreen: ${err.message}`));
+        } else {
+            document.exitFullscreen();
+        }
+    });
+</script>
+</body>
+</html>

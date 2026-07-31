@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D perspective text - NUMI Components</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", "SF Pro Text", system-ui, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #111;
+        }
+
+        /* ── Left Sidebar (Consistent with NUMI UI Pages) ─────────────────── */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+        }
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #666; }
+        .breadcrumbs a { color: #888; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #111; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+        .dependencies { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #eaeaea;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ── Right Preview Canvas ─────────────────────────────────────────── */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            background: #f5f4f3;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+        }
+
+        /* Action Buttons Toolbar */
+        .actions {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            display: flex;
+            gap: 0.35rem;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        .action-btn {
+            height: 36px;
+            padding: 0 0.75rem;
+            border: none; background: transparent;
+            border-radius: 7px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem;
+            color: #333;
+            font-size: 0.78rem; font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s, color 0.2s;
+        }
+        .action-btn:hover { background: rgba(0,0,0,0.08); color: #000; }
+        .action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+        /* Scroll Canvas Container */
+        .scroll-canvas {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+        .scroll-canvas::-webkit-scrollbar { width: 5px; }
+        .scroll-canvas::-webkit-scrollbar-track { background: transparent; }
+        .scroll-canvas::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
+
+        /* 300vh Scroll Container */
+        .canvas-height-container {
+            height: 300vh;
+            width: 100%;
+            position: relative;
+        }
+
+        /* Fixed / Sticky 3D Viewport Box */
+        .sticky-viewport {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            perspective: 200px;
+            transform-style: preserve-3d;
+            background: transparent;
+        }
+
+        /* Top Scroll Label & Indicator Line */
+        .scroll-label-box {
+            position: absolute;
+            top: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .scroll-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(0, 0, 0, 0.4);
+            font-weight: 600;
+        }
+        .indicator-line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0));
+        }
+
+        /* 3D Transform Text Container */
+        .perspective-text-box {
+            width: 90%;
+            max-width: 720px;
+            text-align: center;
+            font-family: 'Inter', sans-serif;
+            font-size: clamp(2rem, 3.8vw, 3.8rem);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            color: #ff5800;
+            transform-style: preserve-3d;
+            will-change: transform;
+            user-select: none;
+            padding: 2rem 0;
+        }
+
+        /* Bottom Gradient Mask */
+        .bottom-gradient-mask {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 45vh;
+            background: linear-gradient(to bottom, transparent 0%, #f5f4f3 100%);
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: absolute;
+            top: 4.5rem; left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(9, 9, 11, 0.95);
+            color: #fff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.8rem; font-weight: 500;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+            opacity: 0; pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 200;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 75vh; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left Sidebar (Consistent with NUMI UI standard layout) ─────────────── -->
+<div class="sidebar">
+    <div class="breadcrumbs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <a href="/components">Components</a> &bull; Free &bull; Scroll Effects
+    </div>
+
+    <div class="section-title">3D perspective text</div>
+    <div class="description">
+        A 3D perspective text scroll effect that creates depth and visual interest as users scroll. The text rotates and translates in 3D space, creating an immersive scrolling experience with smooth animations powered by Framer Motion and Lenis.
+    </div>
+
+    <div class="section-title">Dependencies</div>
+    <div class="dependencies">
+        <div class="dep-tag">framer-motion</div>
+        <div class="dep-tag">lenis</div>
+        <div class="dep-tag">tailwindcss</div>
+    </div>
+</div>
+
+<!-- ── Right Preview Canvas ────────────────────────────────────────────────── -->
+<div class="preview-wrapper" id="previewWrapper">
+
+    <!-- Action Toolbar (Replay, Copy Link, Fullscreen) -->
+    <div class="actions">
+        <button class="action-btn" id="replayBtn" title="Replay">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="copyBtn" title="Copy Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Scroll Canvas Container -->
+    <div class="scroll-canvas" id="scrollCanvas">
+        <div class="canvas-height-container">
+
+            <!-- Sticky 3D Perspective Viewport -->
+            <div class="sticky-viewport">
+
+                <!-- Top Scroll Indicator -->
+                <div class="scroll-label-box">
+                    <span class="scroll-label">scroll down to see</span>
+                    <div class="indicator-line"></div>
+                </div>
+
+                <!-- 3D Perspective Transforming Text -->
+                <div class="perspective-text-box" id="text3D">
+                    Jatt seeweyan cho langheya chudail takkri jaani badi sohni bhoot female takkri .. kehndi jatta .. oye jatta.... kehndi jatta .. metho darke ho ja katha .. nai tan aah kar du ... nai tan waah kardu... tenu ethe khade khade nu swah kardu ... jatt kehnda hor menu ki chahida ... jatt kehnda hor menu ki chahida .. avein gallan-baatan vich bohta sama na gva aaja chimbad ja ... mein keha chimbad ja .. . aaja chimbad ja ... mein keha chimbad ja .. .
+                </div>
+
+                <!-- Bottom Fade Gradient -->
+                <div class="bottom-gradient-mask"></div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+</div>
+
+<!-- ── JavaScript Handlers ────────────────────────────────────────────────── -->
+<script>
+window.addEventListener('load', function() {
+    const scrollCanvas = document.getElementById('scrollCanvas');
+    const text3D = document.getElementById('text3D');
+    const toast = document.getElementById('toast');
+
+    function update3DText() {
+        const scrollTop = scrollCanvas.scrollTop;
+        const maxScroll = scrollCanvas.scrollHeight - scrollCanvas.clientHeight;
+        
+        if (maxScroll <= 0) return;
+
+        const progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+        
+        // Map scrollYProgress [0, 1] to translateY [487px, -200px]
+        const yVal = 487 - (progress * 687);
+        text3D.style.transform = `rotateX(30deg) translateY(${yVal}px) translateZ(10px)`;
+    }
+
+    scrollCanvas.addEventListener('scroll', update3DText, { passive: true });
+    update3DText();
+
+    // Toast Notification helper
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    // Action button handlers
+    document.getElementById('replayBtn').addEventListener('click', () => {
+        scrollCanvas.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Scrolled to Top');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(window.location.href);
+        showToast('Link copied to clipboard');
+    });
+
+    const wrapper = document.getElementById('previewWrapper');
+    const fsBtn = document.getElementById('fsBtn');
+    fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+            (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen).call(wrapper);
+        } else {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        }
+    });
+});
+</script>
+</body>
+</html>

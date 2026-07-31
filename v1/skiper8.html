@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Words Preloader - NUMI Components</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #111;
+        }
+
+        /* ── Left Sidebar ─────────────────────────────────────────────────── */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+        }
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #666; }
+        .breadcrumbs a { color: #888; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #111; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+        .dependencies { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #eaeaea;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ── Right Preview ────────────────────────────────────────────────── */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Action Buttons */
+        .actions {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            display: flex;
+            gap: 0.35rem;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        .action-btn {
+            height: 36px;
+            padding: 0 0.75rem;
+            border: none; background: transparent;
+            border-radius: 7px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem;
+            color: #333;
+            font-size: 0.78rem; font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s, color 0.2s;
+        }
+        .action-btn:hover { background: rgba(0,0,0,0.08); color: #000; }
+        .action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+        /* Main Landing Page Revealed After Preloader */
+        .main-content {
+            position: absolute;
+            inset: 0;
+            background: #09090b;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            text-align: center;
+            z-index: 1;
+        }
+        .main-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .main-title {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+        .main-desc {
+            font-size: 1.05rem;
+            color: #d4d4d8;
+            max-width: 420px;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+        .replay-cta-btn {
+            background: #ffffff;
+            color: #09090b;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 30px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .replay-cta-btn:hover { background: #e4e4e7; transform: translateY(-2px); }
+
+        /* ── Preloader Overlay Screen (White Mode) ─────────────────────── */
+        .preloader-overlay {
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            z-index: 50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+        }
+        .preloader-overlay.exited {
+            transform: translateY(-100%);
+        }
+
+        /* Animated Greeting Word Container (No Dot, Clean Black Text) */
+        .word-display {
+            font-size: clamp(2.8rem, 6.5vw, 5.5rem);
+            font-weight: 500;
+            color: #000000;
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .word-display.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* SVG Curved Bottom Wave Morph (White Arch) */
+        .svg-curve-container {
+            position: absolute;
+            bottom: -100px;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            pointer-events: none;
+            z-index: 51;
+        }
+        .svg-curve-container svg {
+            width: 100%;
+            height: 100%;
+            fill: #ffffff;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: absolute;
+            top: 4.5rem; left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600;
+            opacity: 0; pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 200;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 65vh; }
+            .word-display { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left Sidebar ──────────────────────────────────────────────────────────── -->
+<div class="sidebar">
+    <div class="breadcrumbs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <a href="/components">Components</a> &bull; Free &bull; Preloaders
+    </div>
+
+    <div class="section-title">Words preloader</div>
+    <div class="description">
+        Typography-based preloader with word animations and elegant transitions. Inspired by and adapted from dennissnellenberg.com, this preloader features animated text reveals with curved path animations and smooth transitions between different words in multiple languages first will be english and last punjabi.
+    </div>
+
+    <div class="section-title">Dependencies</div>
+    <div class="dependencies">
+        <div class="dep-tag">framer-motion</div>
+        <div class="dep-tag">lucide-react</div>
+        <div class="dep-tag">gsap</div>
+    </div>
+</div>
+
+<!-- ── Right Preview ─────────────────────────────────────────────────────────── -->
+<div class="preview-wrapper" id="previewWrapper">
+
+    <!-- Action Buttons -->
+    <div class="actions">
+        <button class="action-btn" id="replayBtn" title="Replay Preloader">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            Replay
+        </button>
+        <button class="action-btn" id="copyBtn" title="Copy Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+                <path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+                <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+                <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Main Content Revealed After Preloader Completes -->
+    <div class="main-content">
+        <span class="main-tag">DENNIS SNELLENBERG STYLE</span>
+        <h1 class="main-title">Interactive Portfolio</h1>
+        <p class="main-desc">Minimalist multilingual greetings with fluid SVG arch wave transitions.</p>
+        <button class="replay-cta-btn" id="mainReplayBtn">REPLAY PRELOADER</button>
+    </div>
+
+    <!-- Preloader Overlay Screen (White Mode) -->
+    <div class="preloader-overlay" id="preloaderOverlay">
+        <div class="word-display" id="wordDisplay">
+            <span id="wordText">Hello</span>
+        </div>
+
+        <!-- Bottom Curved SVG Wave Arch -->
+        <div class="svg-curve-container">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path id="curvePath" d="M0,0 L100,0 L100,0 Q50,0 0,0 Z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+</div>
+
+<script>
+window.addEventListener('load', function() {
+    const preloader = document.getElementById('preloaderOverlay');
+    const wordDisplay = document.getElementById('wordDisplay');
+    const wordText = document.getElementById('wordText');
+    const curvePath = document.getElementById('curvePath');
+    const toast = document.getElementById('toast');
+
+    // Multilingual Greetings: 1st English, Last Punjabi
+    const words = [
+        "Hello",              // English (1st)
+        "Bonjour",            // French
+        "Ciao",               // Italian
+        "Olà",                // Spanish
+        "Guten Tag",          // German
+        "Hallo",              // Dutch
+        "ਸਤਿ ਸ਼੍ਰੀ ਅਕਾਲ"       // Punjabi (Last)
+    ];
+
+    let timerId = null;
+
+    function runWordsSequence() {
+        // Reset preloader state
+        preloader.classList.remove('exited');
+        curvePath.setAttribute('d', 'M0,0 L100,0 L100,0 Q50,0 0,0 Z');
+
+        if (timerId) clearTimeout(timerId);
+
+        let index = 0;
+
+        function showNextWord() {
+            if (index < words.length) {
+                // Fade out current word
+                wordDisplay.classList.remove('visible');
+
+                timerId = setTimeout(() => {
+                    wordText.textContent = words[index];
+                    wordDisplay.classList.add('visible');
+                    index++;
+                    timerId = setTimeout(showNextWord, 280);
+                }, 140);
+
+            } else {
+                // Final Punjabi word stays briefly, then trigger curved exit
+                timerId = setTimeout(triggerCurvedExit, 400);
+            }
+        }
+
+        showNextWord();
+    }
+
+    function triggerCurvedExit() {
+        // Morph SVG path down to form an arch curve during slide up
+        let start = null;
+        const duration = 800;
+
+        function animateCurve(timestamp) {
+            if (!start) start = timestamp;
+            const elapsed = timestamp - start;
+            const progress = Math.min(elapsed / duration, 1);
+
+            // Easing: quadratic curve arch height
+            const archHeight = Math.sin(progress * Math.PI) * 40;
+            curvePath.setAttribute('d', `M0,0 L100,0 L100,100 Q50,${100 + archHeight} 0,100 Z`);
+
+            if (progress < 1) {
+                requestAnimationFrame(animateCurve);
+            }
+        }
+
+        requestAnimationFrame(animateCurve);
+        preloader.classList.add('exited');
+    }
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    // Action button handlers
+    document.getElementById('replayBtn').addEventListener('click', () => {
+        runWordsSequence();
+        showToast('Preloader Replayed');
+    });
+
+    document.getElementById('mainReplayBtn').addEventListener('click', () => {
+        runWordsSequence();
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(window.location.href);
+        showToast('Link copied to clipboard');
+    });
+
+    const wrapper = document.getElementById('previewWrapper');
+    const fsBtn = document.getElementById('fsBtn');
+    fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+            (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen).call(wrapper);
+        } else {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        }
+    });
+
+    // Start on page load
+    runWordsSequence();
+});
+</script>
+</body>
+</html>

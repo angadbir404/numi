@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Island - NUMI Components</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.19/bundled/lenis.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        /* CSS reset & base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #1d1d1f;
+        }
+
+        /* Left Column */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+        }
+
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #86868b;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+
+        .breadcrumbs svg {
+            width: 14px;
+            height: 14px;
+            color: #86868b;
+        }
+
+        .breadcrumbs a {
+            color: #86868b;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .breadcrumbs a:hover {
+            color: #1d1d1f;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #86868b;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #1d1d1f;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+
+        .dependencies {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f5f5f7;
+            border: 1px solid #e5e5e7;
+            padding: 0.4rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #1d1d1f;
+        }
+
+        /* Right Column (Preview Area) */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            background: #f5f5f7;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding-top: 6rem;
+            transition: all 0.3s ease;
+        }
+
+        .preview-wrapper.is-fullscreen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 99999 !important;
+            padding-top: 0 !important;
+            justify-content: center !important;
+        }
+
+        /* Action Buttons */
+        .actions {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            display: flex;
+            gap: 0.25rem;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 0.25rem;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1d1d1f;
+            transition: background 0.2s;
+        }
+
+        .action-btn:hover {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .action-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2;
+        }
+
+        /* Dynamic Island Main Shell */
+        .dynamic-island {
+            background: #000000;
+            color: #ffffff;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            z-index: 50;
+            cursor: pointer;
+            transition: border-radius 0.3s;
+        }
+
+        /* Inner State Wrapper */
+        .island-state-container {
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            display: none;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .island-state-container.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* State Styles: IDLE */
+        #state-idle {
+            justify-content: center;
+        }
+
+        .camera-dot {
+            width: 8px;
+            height: 8px;
+            background: #111;
+            border-radius: 50%;
+            margin-left: auto;
+        }
+
+        /* State Styles: RING */
+        #state-ring {
+            justify-content: space-between;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        .caller-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .caller-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff9500, #ff5e3a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .caller-name {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .call-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .call-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+        }
+
+        .call-btn.decline {
+            background: #ff3b30;
+        }
+
+        .call-btn.accept {
+            background: #34c759;
+        }
+
+        .call-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* State Styles: TIMER */
+        #state-timer {
+            justify-content: space-between;
+            padding: 0 16px;
+            width: 100%;
+        }
+
+        .timer-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timer-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.15);
+            color: #ff9500;
+            cursor: pointer;
+        }
+
+        .timer-btn.close {
+            color: #fff;
+        }
+
+        .timer-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .timer-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ff9500;
+        }
+
+        .timer-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        /* State Styles: RECORD */
+        #state-record {
+            justify-content: space-between;
+            padding: 0 16px;
+            width: 100%;
+        }
+
+        .record-dot {
+            width: 8px;
+            height: 8px;
+            background: #ff3b30;
+            border-radius: 50%;
+            animation: pulse 1s infinite alternate;
+        }
+
+        .record-wave {
+            display: flex;
+            gap: 2px;
+            align-items: center;
+        }
+
+        .wave-bar {
+            width: 2px;
+            height: 8px;
+            background: #ff3b30;
+            border-radius: 1px;
+        }
+
+        .wave-bar:nth-child(2) {
+            height: 14px;
+        }
+
+        .wave-bar:nth-child(3) {
+            height: 10px;
+        }
+
+        .wave-bar:nth-child(4) {
+            height: 16px;
+        }
+
+        .wave-bar:nth-child(5) {
+            height: 12px;
+        }
+
+        /* State Styles: MUSIC (Premium glow style) */
+        #state-music {
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px 24px;
+            width: 100%;
+        }
+
+        .music-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .music-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .album-art {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #ff5e3a, #ff9500, #5ac8fa);
+            background-size: 200% 200%;
+        }
+
+        .track-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .track-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .artist-name {
+            font-size: 0.75rem;
+            color: #86868b;
+        }
+
+        /* Equalizer anim */
+        .equalizer {
+            display: flex;
+            gap: 2.5px;
+            align-items: flex-end;
+            height: 16px;
+        }
+
+        .eq-bar {
+            width: 2px;
+            height: 100%;
+            background: #34c759;
+            border-radius: 1px;
+            transform-origin: bottom;
+            animation: eq 0.8s ease-in-out infinite alternate;
+        }
+
+        .eq-bar:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .eq-bar:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .eq-bar:nth-child(4) {
+            animation-delay: 0.1s;
+        }
+
+        .eq-bar:nth-child(5) {
+            animation-delay: 0.3s;
+        }
+
+        .music-progress {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 0.7rem;
+            color: #86868b;
+            margin-top: 8px;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            margin: 0 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 15%;
+            height: 100%;
+            background: #fff;
+            border-radius: 2px;
+        }
+
+        .music-controls {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .control-btn {
+            background: transparent;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* State Styles: AIRDROP & AIRDROP MINI */
+        #state-airdrop {
+            justify-content: space-between;
+            padding: 0 18px;
+            width: 100%;
+        }
+
+        .airdrop-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .airdrop-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #0071e3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .airdrop-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .airdrop-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .airdrop-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .airdrop-sub {
+            font-size: 0.7rem;
+            color: #86868b;
+        }
+
+        #state-airdropMini {
+            justify-content: space-between;
+            padding: 0 12px;
+            width: 100%;
+        }
+
+        .airdrop-radar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #0071e3;
+            animation: radar 1.5s infinite;
+        }
+
+        /* State Styles: LOW BATTERY */
+        #state-lowBattery {
+            justify-content: space-between;
+            padding: 0 18px;
+            width: 100%;
+        }
+
+        .battery-icon {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #ff3b30;
+            font-weight: 700;
+        }
+
+        .battery-shell {
+            width: 24px;
+            height: 12px;
+            border: 1.5px solid #ff3b30;
+            border-radius: 3px;
+            padding: 1px;
+            position: relative;
+        }
+
+        .battery-level {
+            width: 20%;
+            height: 100%;
+            background: #ff3b30;
+            border-radius: 1px;
+        }
+
+        /* State Styles: PHONE */
+        #state-phone {
+            justify-content: space-between;
+            padding: 0 18px;
+            width: 100%;
+        }
+
+        .phone-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #34c759;
+        }
+
+        .phone-left svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        /* State Styles: FINDMY */
+        #state-findmy {
+            justify-content: space-between;
+            padding: 0 18px;
+            width: 100%;
+        }
+
+        .findmy-radar {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #34c759 20%, transparent 60%);
+            position: relative;
+        }
+
+        /* State Styles: SCREEN RECORD */
+        #state-screenRecord {
+            justify-content: space-between;
+            padding: 0 18px;
+            width: 100%;
+        }
+
+        .screen-rec-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rec-dot {
+            width: 8px;
+            height: 8px;
+            background: #ff3b30;
+            border-radius: 50%;
+            animation: pulse 0.8s infinite alternate;
+        }
+
+        .rec-time {
+            color: #ff3b30;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .screen-rec-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .screen-rec-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .stop-circle {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2.5px solid rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .stop-square {
+            width: 10px;
+            height: 10px;
+            background: #ff3b30;
+            border-radius: 2px;
+        }
+
+        /* Options Floating Panel (Sleek Apple Styling) */
+        .options-panel {
+            width: 320px;
+            padding: 1.5rem;
+            background: #ffffff;
+            border-radius: 24px;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.04), 0 1px 4px rgba(0, 0, 0, 0.02);
+            margin-top: 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 10;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #86868b;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .panel-header svg {
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .panel-header svg:hover {
+            transform: rotate(180deg);
+        }
+
+        .options-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .option-tag {
+            padding: 0.5rem 0.85rem;
+            background: #f5f5f7;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #1d1d1f;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .option-tag:hover {
+            background: #e8e8ed;
+        }
+
+        .option-tag.active {
+            background: #0071e3;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 113, 227, 0.2);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% {
+                opacity: 0.3;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes radar {
+            0% {
+                transform: scale(0.5);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        @keyframes eq {
+            0% {
+                transform: scaleY(0.2);
+            }
+
+            100% {
+                transform: scaleY(1);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            body {
+                flex-direction: column;
+                overflow: auto;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 2rem;
+                border-right: none;
+                border-bottom: 1px solid #eaeaea;
+            }
+
+            .preview-wrapper {
+                width: 100%;
+                height: 65vh;
+                padding-top: 3rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Left Column -->
+    <div class="sidebar">
+        <div class="breadcrumbs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            </svg>
+            <a href="/">Components</a> &bull; Pro &bull; Dynamic Island
+        </div>
+
+        <div class="section-title">Interactive Dynamic Island</div>
+        <div class="description">
+            Interactive Dynamic Island with multiple app states and smooth transitions, built while learning from
+            Animations.dev course by Emil Kowalski. Features multiple states including idle, ring, timer, record, music,
+            airdrop, and more with smooth bounce transitions.
+        </div>
+
+        <div class="section-title">Dependencies</div>
+        <div class="dependencies">
+            <div class="dep-tag">GSAP</div>
+            <div class="dep-tag">Lenis</div>
+        </div>
+    </div>
+
+    <!-- Right Column (Preview) -->
+    <div class="preview-wrapper">
+        <!-- Actions Menu -->
+        <div class="actions">
+            <button class="action-btn" id="resetBtn" title="Reset View" onclick="window.location.reload()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            </button>
+            <button class="action-btn" id="copyCodeBtn" title="Copy Code Snippet" onclick="navigator.clipboard.writeText(document.body.innerText).then(()=>alert('Code copied!'))">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+            </button>
+            <button class="action-btn" id="fullscreenBtn" title="Toggle Fullscreen" onclick="toggleFullscreen()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                    <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+                    <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+                    <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Dynamic Island capsule -->
+        <div class="dynamic-island" id="island" onclick="toggleExpand()">
+
+            <!-- Idle State -->
+            <div class="island-state-container active" id="state-idle">
+                <div class="camera-dot"></div>
+            </div>
+
+            <!-- Incoming Ring State -->
+            <div class="island-state-container" id="state-ring">
+                <div class="caller-info">
+                    <div class="caller-avatar">JD</div>
+                    <span class="caller-name">John Doe</span>
+                </div>
+                <div class="call-actions">
+                    <button class="call-btn decline">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M6.62 10.79a15.15 15.15 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.11-.27 11.5 11.5 0 0 0 3.58.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.5 11.5 0 0 0 .57 3.58 1 1 0 0 1-.27 1.11z" />
+                        </svg>
+                    </button>
+                    <button class="call-btn accept">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M20 15.5c-1.2 0-2.4-.2-3.6-.6-.3-.1-.7 0-1 .2l-2.2 2.2c-2.8-1.4-5.1-3.8-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.3-1.1-.5-2.3-.5-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Timer State -->
+            <div class="island-state-container" id="state-timer">
+                <div class="timer-left">
+                    <button class="timer-btn close">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                    <button class="timer-btn">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="timer-right">
+                    <span class="timer-label">Timer</span>
+                    <span>0:56</span>
+                </div>
+            </div>
+
+            <!-- Record State -->
+            <div class="island-state-container" id="state-record">
+                <div class="record-dot"></div>
+                <div class="record-wave">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+                <span>0:14</span>
+            </div>
+
+            <!-- Music State (Arjan Dhillon ft. Jazzy B - One Call Away) -->
+            <div class="island-state-container" id="state-music">
+                <div class="music-top">
+                    <div class="music-info">
+                        <div class="album-art"></div>
+                        <div class="track-details">
+                            <span class="track-name">One Call Away</span>
+                            <span class="artist-name">Arjan Dhillon ft. Jazzy B</span>
+                        </div>
+                    </div>
+                    <div class="equalizer">
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                        <div class="eq-bar"></div>
+                    </div>
+                </div>
+                <div class="music-progress">
+                    <span>00:04</span>
+                    <div class="progress-bar-container">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <span>-01:56</span>
+                </div>
+                <div class="music-controls">
+                    <button class="control-btn">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+                        </svg>
+                    </button>
+                    <button class="control-btn">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                        </svg>
+                    </button>
+                    <button class="control-btn">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Airdrop State -->
+            <div class="island-state-container" id="state-airdrop">
+                <div class="airdrop-left">
+                    <div class="airdrop-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                        </svg>
+                    </div>
+                    <div class="airdrop-info">
+                        <span class="airdrop-title">AirDrop</span>
+                        <span class="airdrop-sub">iPhone of Angad</span>
+                    </div>
+                </div>
+                <span style="color:#0071e3; font-weight:600;">Sharing...</span>
+            </div>
+
+            <!-- Airdrop Mini State -->
+            <div class="island-state-container" id="state-airdropMini">
+                <div class="airdrop-radar"></div>
+                <span style="color:#0071e3; font-weight:600; margin-left: 8px;">Airdrop</span>
+            </div>
+
+            <!-- Low Battery State -->
+            <div class="island-state-container" id="state-lowBattery">
+                <span>Low Battery</span>
+                <div class="battery-icon">
+                    <span>10%</span>
+                    <div class="battery-shell">
+                        <div class="battery-level"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phone Call State -->
+            <div class="island-state-container" id="state-phone">
+                <div class="phone-left">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.57a1 1 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H3.99c-.54 0-1 .45-1 .99 0 9.39 7.61 17 17 17 .54 0 .99-.45.99-.99v-3.64c0-.54-.45-.99-.99-.99z" />
+                    </svg>
+                    <span>04:12</span>
+                </div>
+                <span>Dad</span>
+            </div>
+
+            <!-- Find My Proximity State -->
+            <div class="island-state-container" id="state-findmy">
+                <div class="findmy-radar"></div>
+                <span style="color:#34c759; font-weight:600;">Keys &bull; 2.4 ft</span>
+            </div>
+
+            <!-- Screen Recording State -->
+            <div class="island-state-container" id="state-screenRecord">
+                <div class="screen-rec-left">
+                    <div class="rec-dot"></div>
+                    <span class="rec-time">0:02</span>
+                    <span class="screen-rec-label">Screen Recording</span>
+                </div>
+                <div class="screen-rec-right">
+                    <div class="stop-circle">
+                        <div class="stop-square"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Options Widget Panel -->
+        <div class="options-panel">
+            <div class="panel-header">
+                <span>Options</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+                    onclick="window.location.reload()">
+                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                </svg>
+            </div>
+            <div class="options-grid">
+                <div class="option-tag active" onclick="switchState('idle', this)">idle</div>
+                <div class="option-tag" onclick="switchState('ring', this)">ring</div>
+                <div class="option-tag" onclick="switchState('timer', this)">timer</div>
+                <div class="option-tag" onclick="switchState('record', this)">record</div>
+                <div class="option-tag" onclick="switchState('music', this)">music</div>
+                <div class="option-tag" onclick="switchState('airdrop', this)">airdrop</div>
+                <div class="option-tag" onclick="switchState('airdropMini', this)">airdropMini</div>
+                <div class="option-tag" onclick="switchState('lowBattery', this)">lowBattery</div>
+                <div class="option-tag" onclick="switchState('phone', this)">phone</div>
+                <div class="option-tag" onclick="switchState('findmy', this)">findmy</div>
+                <div class="option-tag" onclick="switchState('screenRecord', this)">screenRecord</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- State Configuration and Transition Script -->
+    <script>
+        const island = document.getElementById('island');
+
+        // Define sizes and border-radiuses for each state
+        const stateConfigs = {
+            idle: { width: 110, height: 35, borderRadius: 20 },
+            ring: { width: 360, height: 64, borderRadius: 32 },
+            timer: { width: 230, height: 60, borderRadius: 30 },
+            record: { width: 180, height: 44, borderRadius: 22 },
+            music: { width: 340, height: 180, borderRadius: 36 },
+            airdrop: { width: 280, height: 60, borderRadius: 30 },
+            airdropMini: { width: 140, height: 38, borderRadius: 19 },
+            lowBattery: { width: 240, height: 48, borderRadius: 24 },
+            phone: { width: 200, height: 48, borderRadius: 24 },
+            findmy: { width: 220, height: 48, borderRadius: 24 },
+            screenRecord: { width: 290, height: 62, borderRadius: 31 }
+        };
+
+        let currentState = 'idle';
+
+        // Apply initial idle size
+        gsap.set(island, {
+            width: stateConfigs.idle.width,
+            height: stateConfigs.idle.height,
+            borderRadius: stateConfigs.idle.borderRadius
+        });
+
+        function switchState(stateName, element) {
+            if (currentState === stateName) return;
+
+            // Update active state class on tags
+            document.querySelectorAll('.option-tag').forEach(tag => tag.classList.remove('active'));
+            if (element) {
+                element.classList.add('active');
+            } else {
+                // Find tag by text
+                const tags = document.querySelectorAll('.option-tag');
+                tags.forEach(tag => {
+                    if (tag.textContent.trim() === stateName) tag.classList.add('active');
+                });
+            }
+
+            const currentContainer = document.querySelector('.island-state-container.active');
+            const targetContainer = document.getElementById(`state-${stateName}`);
+            const config = stateConfigs[stateName];
+
+            // 1. Fade out current content
+            gsap.to(currentContainer, {
+                opacity: 0,
+                duration: 0.15,
+                onComplete: () => {
+                    currentContainer.classList.remove('active');
+                    targetContainer.classList.add('active');
+
+                    // 2. Animate island capsule shape with organic spring bounce
+                    gsap.to(island, {
+                        width: config.width,
+                        height: config.height,
+                        borderRadius: config.borderRadius,
+                        duration: 0.55,
+                        ease: "elastic.out(1.1, 0.65)",
+                        onComplete: () => {
+                            // 3. Fade in new content
+                            gsap.fromTo(targetContainer, {
+                                opacity: 0,
+                                scale: 0.95
+                            }, {
+                                opacity: 1,
+                                scale: 1,
+                                duration: 0.25,
+                                ease: "power2.out"
+                            });
+                        }
+                    });
+                }
+            });
+
+            currentState = stateName;
+        }
+
+        // Add micro-interactions: clicking on the island itself expands it to showcase states sequentially
+        function toggleExpand() {
+            const states = Object.keys(stateConfigs);
+            let nextIndex = (states.indexOf(currentState) + 1) % states.length;
+            switchState(states[nextIndex]);
+        }
+
+        function toggleFullscreen() {
+            const preview = document.querySelector('.preview-wrapper');
+            const btn = document.getElementById('fullscreenBtn');
+            const isFS = preview.classList.toggle('is-fullscreen');
+            
+            if (isFS) {
+                if (preview.requestFullscreen) preview.requestFullscreen().catch(() => {});
+                btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"></path></svg>`;
+                btn.title = "Exit Fullscreen";
+            } else {
+                if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+                btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M8 21H5a2 2 0 0 1-2-2v-3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>`;
+                btn.title = "Toggle Fullscreen";
+            }
+        }
+    </script>
+</body>
+
+</html>

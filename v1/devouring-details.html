@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devouring Details Sign In - NUMI Components</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", "SF Pro Text", system-ui, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #111;
+        }
+
+        /* ── Left Sidebar (Consistent with NUMI Pages) ─────────────────── */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+        }
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #666; }
+        .breadcrumbs a { color: #888; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #111; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+        .dependencies { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #eaeaea;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ── Right Preview Canvas ─────────────────────────────────────────── */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            background: #f5f5f5;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Action Buttons Toolbar */
+        .actions {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            display: flex;
+            gap: 0.35rem;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+        .action-btn {
+            height: 36px;
+            padding: 0 0.75rem;
+            border: none; background: transparent;
+            border-radius: 7px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem;
+            color: #333;
+            font-size: 0.78rem; font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s, color 0.2s;
+        }
+        .action-btn:hover { background: rgba(0,0,0,0.06); color: #000; }
+        .action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+        /* Canvas Overlay for Particle Disintegration */
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Input Container */
+        .input-container {
+            width: 90%;
+            max-width: 540px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1.5px solid #d2d2d7;
+            padding: 0.75rem 0;
+            width: 100%;
+            position: relative;
+        }
+
+        /* Sleek Input Field */
+        .devour-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 2.5rem;
+            font-weight: 400;
+            color: #000;
+            outline: none;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            caret-color: #000;
+            padding-right: 110px;
+            transition: opacity 0.2s ease;
+        }
+
+        .devour-input::placeholder {
+            color: #ccc;
+        }
+
+        /* Enter Key Hint Button */
+        .enter-hint {
+            font-size: 0.88rem;
+            color: #86868b;
+            white-space: nowrap;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateX(10px);
+            transition: opacity 0.3s, transform 0.3s, color 0.2s;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+        .enter-hint.visible {
+            opacity: 0.7;
+            transform: translateX(0);
+        }
+        .enter-hint.visible:hover {
+            opacity: 1;
+            color: #000;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: absolute;
+            top: 4.5rem; left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(17, 17, 17, 0.95);
+            color: #fff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+            opacity: 0; pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 200;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 75vh; }
+            .devour-input { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left Sidebar (Consistent with NUMI UI standard layout) ─────────────── -->
+<div class="sidebar">
+    <div class="breadcrumbs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <a href="/components">Components</a> &bull; Paid &bull; Rauno
+    </div>
+
+    <div class="section-title">Devouring details</div>
+    <div class="description">
+        Interactive text input with vanishing animation effect. Features a canvas-based particle system that disintegrates text into animated particles when submitted, creating a unique and engaging form interaction experience.
+    </div>
+
+    <div class="section-title">Dependencies</div>
+    <div class="dependencies">
+        <div class="dep-tag">gsap</div>
+        <div class="dep-tag">canvas</div>
+        <div class="dep-tag">react</div>
+    </div>
+</div>
+
+<!-- ── Right Preview Canvas ────────────────────────────────────────────────── -->
+<div class="preview-wrapper" id="previewWrapper">
+
+    <!-- Action Toolbar (Replay, Copy Link, Fullscreen) -->
+    <div class="actions">
+        <button class="action-btn" id="replayBtn" title="Reset Input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="copyBtn" title="Copy Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 2-2v-3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Link copied to clipboard!</div>
+
+    <!-- Particle Overlay Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Interactive Input Container -->
+    <div class="input-container" id="input-container">
+        <div class="input-wrapper">
+            <input type="text" id="email-input" class="devour-input" placeholder="angad@gmail.com" autocomplete="off" spellcheck="false" oninput="handleInput(this)" onkeydown="handleKeyDown(event, this)">
+            <div class="enter-hint" id="enter-hint" onclick="submitInput()">[ enter ↵ ]</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    const emailInput = document.getElementById('email-input');
+    const enterHint = document.getElementById('enter-hint');
+
+    let isAnimating = false;
+
+    function resizeCanvas() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+        constructor(x, y) {
+            this.x = x;
+            this.y = y;
+            this.vx = Math.random() * 5 + 2.5; // Horizontal drift speed
+            this.vy = (Math.random() - 0.55) * 3; // Vertical dispersion
+            this.size = Math.random() * 2 + 0.8;
+            this.alpha = 1;
+            this.decay = Math.random() * 0.02 + 0.012;
+            this.gravity = -0.04;
+        }
+
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            this.vy += this.gravity;
+            this.alpha -= this.decay;
+        }
+
+        draw() {
+            if (this.alpha <= 0) return;
+            ctx.save();
+            ctx.globalAlpha = this.alpha;
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
+    function handleInput(input) {
+        if (input.value.length > 0) {
+            enterHint.classList.add('visible');
+        } else {
+            enterHint.classList.remove('visible');
+        }
+    }
+
+    function handleKeyDown(e, input) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            submitInput();
+        }
+    }
+
+    function submitInput() {
+        if (isAnimating) return;
+        const textVal = emailInput.value.trim() || emailInput.placeholder;
+        triggerDevourAnimation(emailInput, textVal);
+    }
+
+    function triggerDevourAnimation(input, textValue) {
+        isAnimating = true;
+        enterHint.classList.remove('visible');
+
+        const rect = input.getBoundingClientRect();
+        const canvasRect = canvas.getBoundingClientRect();
+
+        const startX = rect.left - canvasRect.left;
+        const startY = rect.top - canvasRect.top;
+
+        // Render text onto off-screen canvas
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = canvas.width;
+        offCanvas.height = canvas.height;
+        const offCtx = offCanvas.getContext('2d');
+
+        const style = window.getComputedStyle(input);
+        const fontSize = style.fontSize || '2.5rem';
+        const fontFamily = style.fontFamily || 'Inter, sans-serif';
+
+        offCtx.font = `400 ${fontSize} ${fontFamily}`;
+        offCtx.fillStyle = '#000000';
+        offCtx.textBaseline = 'middle';
+
+        const textY = startY + rect.height / 2;
+        offCtx.fillText(textValue, startX, textY);
+
+        const imgData = offCtx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imgData.data;
+
+        // Collect all non-transparent text pixels
+        const textPixels = [];
+        for (let y = Math.floor(startY); y < startY + rect.height; y += 2) {
+            for (let x = Math.floor(startX); x < startX + rect.width; x += 2) {
+                const index = (y * canvas.width + x) * 4;
+                if (data[index + 3] > 40) {
+                    textPixels.push({ x, y });
+                }
+            }
+        }
+
+        // Hide original text in input
+        input.style.opacity = '0';
+
+        let currentSweepX = startX;
+        const maxTextX = textPixels.length ? Math.max(...textPixels.map(p => p.x)) : startX + 250;
+        const activeParticles = [];
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Advance sweep line
+            currentSweepX += 9;
+
+            // Spawn disintegration particles at sweep line
+            for (let i = textPixels.length - 1; i >= 0; i--) {
+                if (textPixels[i].x <= currentSweepX) {
+                    activeParticles.push(new Particle(textPixels[i].x, textPixels[i].y));
+                    textPixels.splice(i, 1);
+                }
+            }
+
+            // Draw remaining un-devoured text portion
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(currentSweepX, 0, canvas.width - currentSweepX, canvas.height);
+            ctx.clip();
+            ctx.drawImage(offCanvas, 0, 0);
+            ctx.restore();
+
+            // Render and update active dust particles
+            for (let i = activeParticles.length - 1; i >= 0; i--) {
+                const p = activeParticles[i];
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) {
+                    activeParticles.splice(i, 1);
+                }
+            }
+
+            if (textPixels.length > 0 || activeParticles.length > 0 || currentSweepX < maxTextX + 120) {
+                requestAnimationFrame(animate);
+            } else {
+                // Reset input for next submission
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                input.value = '';
+                input.style.opacity = '1';
+                input.focus();
+                isAnimating = false;
+            }
+        }
+
+        animate();
+    }
+
+    // Toolbar Actions
+    document.getElementById("replayBtn").addEventListener("click", () => {
+        emailInput.value = '';
+        emailInput.style.opacity = '1';
+        enterHint.classList.remove('visible');
+        emailInput.focus();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            const toast = document.getElementById("toast");
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2000);
+        }).catch(err => console.error("Copy failed", err));
+    });
+
+    document.getElementById("fsBtn").addEventListener("click", () => {
+        const elem = document.getElementById("previewWrapper");
+        if (!document.fullscreenElement) {
+            elem.requestFullscreen().catch(err => alert(`Error entering fullscreen: ${err.message}`));
+        } else {
+            document.exitFullscreen();
+        }
+    });
+</script>
+</body>
+</html>

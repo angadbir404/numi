@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive 3D Voxel Painter - NUMI Components</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #111;
+        }
+
+        /* ── Left Sidebar ─────────────────────────────────────────────────── */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+        }
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #666; }
+        .breadcrumbs a { color: #888; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #111; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+        .dependencies { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #eaeaea;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ── Right Preview ────────────────────────────────────────────────── */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+            background: #ff1744;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #webglCanvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Action Buttons */
+        .actions {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            display: flex;
+            gap: 0.35rem;
+            z-index: 100;
+            background: rgba(43, 6, 10, 0.4);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .action-btn {
+            height: 36px;
+            padding: 0 0.6rem;
+            border: none; background: transparent;
+            border-radius: 7px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem;
+            color: rgba(255,255,255,0.9);
+            font-size: 0.78rem; font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s, color 0.2s;
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+        .action-btn.active { background: #fff; color: #2b060a; }
+        .action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+        /* Mode Pill Toolbar */
+        .mode-toolbar {
+            position: absolute;
+            top: 1.5rem;
+            left: 5.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+        .mode-pill {
+            background: rgba(43, 6, 10, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 0.25rem 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .cube-counter {
+            background: rgba(255,255,255,0.25);
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+        }
+
+        /* Stylized Hero Overlay (Bottom Left - Shifted Up & Right) */
+        .preview-hero-overlay {
+            position: absolute;
+            bottom: 4.8rem;
+            left: 5.8rem;
+            right: 2.5rem;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            align-items: flex-end;
+            gap: 1.5rem;
+        }
+        .hero-draw-title {
+            font-family: 'Outfit', 'Playfair Display', sans-serif;
+            font-size: clamp(3.5rem, 8vw, 6.5rem);
+            font-weight: 900;
+            line-height: 0.85;
+            letter-spacing: -0.04em;
+            color: #3d0c11;
+            user-select: none;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
+        .hero-instruction {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #3d0c11;
+            opacity: 0.9;
+            max-width: 240px;
+            line-height: 1.35;
+            margin-bottom: 0.8rem;
+            user-select: none;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: absolute;
+            top: 4.5rem; left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(43, 6, 10, 0.9);
+            backdrop-filter: blur(12px);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600;
+            opacity: 0; pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 200;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 65vh; }
+            .hero-draw-title { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left Sidebar ──────────────────────────────────────────────────────────── -->
+<div class="sidebar">
+    <div class="breadcrumbs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <a href="/components">Components</a> &bull; Free &bull; Out of the box
+    </div>
+
+    <div class="section-title">Interactive 3D Voxel Painter</div>
+    <div class="description">
+        Interactive 3D voxel painter with Three.js that allows users to create and manipulate 3D cubes on a grid. Features real-time mouse interaction, cube placement/removal, camera controls.
+    </div>
+
+    <div class="section-title">Dependencies</div>
+    <div class="dependencies">
+        <div class="dep-tag">three.js</div>
+        <div class="dep-tag">orbit-controls</div>
+        <div class="dep-tag">framer-motion</div>
+    </div>
+</div>
+
+<!-- ── Right Preview ─────────────────────────────────────────────────────────── -->
+<div class="preview-wrapper" id="previewWrapper">
+
+    <canvas id="webglCanvas"></canvas>
+
+    <!-- Top Left Mode Toolbar -->
+    <div class="mode-toolbar">
+        <div class="mode-pill">
+            <span id="modeText">MODE: ADD (CLICK)</span>
+            <span class="cube-counter" id="cubeCounter">8 CUBES</span>
+        </div>
+    </div>
+
+    <!-- Top Right Action Buttons -->
+    <div class="actions">
+        <button class="action-btn" id="toggleModeBtn" title="Toggle Add / Remove Mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/>
+            </svg>
+            Mode
+        </button>
+        <button class="action-btn" id="clearBtn" title="Clear Grid">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            </svg>
+            Clear
+        </button>
+        <button class="action-btn" id="resetCamBtn" title="Reset Camera">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="copyBtn" title="Copy Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Fullscreen">
+            <svg id="fsIconExpand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+                <path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+                <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+                <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Bottom Left Hero Headline Overlay -->
+    <div class="preview-hero-overlay">
+        <h1 class="hero-draw-title">Draw</h1>
+        <p class="hero-instruction">click on the grid to start adding blocks to the canvas</p>
+    </div>
+
+    <div id="toast" class="toast"></div>
+</div>
+
+<script>
+window.addEventListener('load', function() {
+    const canvas = document.getElementById('webglCanvas');
+    const wrapper = document.getElementById('previewWrapper');
+    const modeText = document.getElementById('modeText');
+    const cubeCounter = document.getElementById('cubeCounter');
+    const toast = document.getElementById('toast');
+
+    let camera, scene, renderer, controls;
+    let plane, rollOverMesh;
+    let cubeGeo, cubeMaterial;
+    const objects = [];
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    const CUBE_SIZE = 50;
+    const GRID_SIZE = 1000;
+    const GRID_DIV = 20;
+
+    let isRemoveMode = false;
+    let pointerDownPos = { x: 0, y: 0 };
+
+    function init() {
+        // Scene & Background
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xff1744);
+
+        // Camera
+        camera = new THREE.PerspectiveCamera(45, wrapper.clientWidth / wrapper.clientHeight, 1, 10000);
+        camera.position.set(500, 800, 1300);
+
+        // Renderer
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+        renderer.shadowMap.enabled = true;
+
+        // Orbit Controls
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2 - 0.02; // Don't go below ground
+        controls.target.set(0, 0, 0);
+        controls.update();
+
+        // Roll-over hover preview mesh
+        const rollOverGeo = new THREE.BoxGeometry(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE);
+        const rollOverMaterial = new THREE.MeshBasicMaterial({
+            color: 0x7a1824,
+            opacity: 0.5,
+            transparent: true
+        });
+        rollOverMesh = new THREE.Mesh(rollOverGeo, rollOverMaterial);
+        scene.add(rollOverMesh);
+
+        // Voxel Cube Geometry & Material
+        cubeGeo = new THREE.BoxGeometry(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE);
+        cubeMaterial = new THREE.MeshLambertMaterial({
+            color: 0x3d0c11,
+            roughness: 0.3
+        });
+
+        // Grid Helper
+        const gridHelper = new THREE.GridHelper(GRID_SIZE, GRID_DIV, 0x800a1f, 0x800a1f);
+        gridHelper.material.opacity = 0.25;
+        gridHelper.material.transparent = true;
+        gridHelper.position.y = 0;
+        scene.add(gridHelper);
+
+        // Invisible Raycast Plane (Horizontal)
+        const planeGeo = new THREE.PlaneGeometry(GRID_SIZE, GRID_SIZE);
+        planeGeo.rotateX(-Math.PI / 2);
+        plane = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ visible: false }));
+        scene.add(plane);
+        objects.push(plane);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(1, 1.5, 0.8).normalize();
+        scene.add(directionalLight);
+
+        // Add Initial Random Cubes (8 cubes matching prompt screenshot)
+        spawnInitialCubes();
+
+        // Event Listeners
+        window.addEventListener('resize', onWindowResize);
+        canvas.addEventListener('pointermove', onPointerMove);
+        canvas.addEventListener('pointerdown', onPointerDown);
+        canvas.addEventListener('pointerup', onPointerUp);
+
+        animate();
+    }
+
+    function spawnInitialCubes() {
+        const positions = [
+            { x: -3, z: -4 }, { x: -1, z: -4 }, { x: 3, z: -3 }, { x: 4, z: -1 },
+            { x: -4, z: 2 }, { x: -3, z: 3 }, { x: 2, z: 3 }, { x: 3, z: 4 }
+        ];
+
+        positions.forEach(p => {
+            const voxel = new THREE.Mesh(cubeGeo, cubeMaterial);
+            voxel.position.set(
+                p.x * CUBE_SIZE + CUBE_SIZE / 2,
+                CUBE_SIZE / 2,
+                p.z * CUBE_SIZE + CUBE_SIZE / 2
+            );
+            scene.add(voxel);
+            objects.push(voxel);
+        });
+        updateCount();
+    }
+
+    function updateCount() {
+        const count = objects.length - 1; // exclude plane
+        cubeCounter.textContent = `${count} CUBES`;
+    }
+
+    function onWindowResize() {
+        camera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+    }
+
+    function updatePointer(event) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function onPointerMove(event) {
+        updatePointer(event);
+        raycaster.setFromCamera(pointer, camera);
+        const intersects = raycaster.intersectObjects(objects, false);
+
+        if (intersects.length > 0) {
+            const intersect = intersects[0];
+            rollOverMesh.position.copy(intersect.point).add(intersect.face.normal);
+            rollOverMesh.position.divideScalar(CUBE_SIZE).floor().multiplyScalar(CUBE_SIZE).addScalar(CUBE_SIZE / 2);
+            rollOverMesh.visible = true;
+        } else {
+            rollOverMesh.visible = false;
+        }
+    }
+
+    function onPointerDown(event) {
+        pointerDownPos = { x: event.clientX, y: event.clientY };
+    }
+
+    function onPointerUp(event) {
+        if (event.button !== 0) return; // Only left click
+
+        // Check if user was dragging camera vs clicking
+        const dx = event.clientX - pointerDownPos.x;
+        const dy = event.clientY - pointerDownPos.y;
+        if (Math.hypot(dx, dy) > 5) return;
+
+        updatePointer(event);
+        raycaster.setFromCamera(pointer, camera);
+        const intersects = raycaster.intersectObjects(objects, false);
+
+        if (intersects.length > 0) {
+            const intersect = intersects[0];
+
+            if (event.shiftKey || isRemoveMode) {
+                // Remove Cube
+                if (intersect.object !== plane) {
+                    scene.remove(intersect.object);
+                    objects.splice(objects.indexOf(intersect.object), 1);
+                    updateCount();
+                    showToast("Cube removed");
+                }
+            } else {
+                // Add Cube
+                const voxel = new THREE.Mesh(cubeGeo, cubeMaterial);
+                voxel.position.copy(intersect.point).add(intersect.face.normal);
+                voxel.position.divideScalar(CUBE_SIZE).floor().multiplyScalar(CUBE_SIZE).addScalar(CUBE_SIZE / 2);
+
+                // Prevent placing duplicate cube at exact position
+                const exists = objects.some(obj => obj !== plane && obj.position.equals(voxel.position));
+                if (!exists) {
+                    scene.add(voxel);
+                    objects.push(voxel);
+                    updateCount();
+                    showToast("Cube added");
+                }
+            }
+        }
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1600);
+    }
+
+    // Controls Panel Event Handling
+    document.getElementById('toggleModeBtn').addEventListener('click', () => {
+        isRemoveMode = !isRemoveMode;
+        const btn = document.getElementById('toggleModeBtn');
+        if (isRemoveMode) {
+            btn.classList.add('active');
+            modeText.textContent = 'MODE: REMOVE (SHIFT+CLICK)';
+            showToast('Remove Mode Active');
+        } else {
+            btn.classList.remove('active');
+            modeText.textContent = 'MODE: ADD (CLICK)';
+            showToast('Add Mode Active');
+        }
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        const cubes = objects.filter(o => o !== plane);
+        cubes.forEach(c => scene.remove(c));
+        objects.length = 0;
+        objects.push(plane);
+        updateCount();
+        showToast('Canvas cleared');
+    });
+
+    document.getElementById('resetCamBtn').addEventListener('click', () => {
+        camera.position.set(500, 800, 1300);
+        controls.target.set(0, 0, 0);
+        controls.update();
+        showToast('Camera reset');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(window.location.href);
+        showToast('Link copied to clipboard');
+    });
+
+    // Fullscreen on preview wrapper
+    const fsBtn = document.getElementById('fsBtn');
+    fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+            (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen).call(wrapper);
+        } else {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+        setTimeout(onWindowResize, 100);
+    });
+
+    init();
+});
+</script>
+</body>
+</html>

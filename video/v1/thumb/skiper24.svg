@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <rect width="800" height="450" fill="#a4b99b"/>
+  
+  <!-- Left Typography List -->
+  <g font-family="Inter, -apple-system, sans-serif" opacity="0.45">
+    <text x="40" y="60" font-size="44" font-weight="400" fill="#2d3b28">Arjan Dhillon</text>
+    <text x="40" y="115" font-size="44" font-weight="400" fill="#2d3b28">Lost Horizons</text>
+    <text x="40" y="170" font-size="44" font-weight="400" fill="#2d3b28">Eternal Echoes</text>
+    <text x="40" y="225" font-size="44" font-weight="400" fill="#2d3b28">Abstract Dimensions</text>
+    <text x="40" y="280" font-size="44" font-weight="400" fill="#2d3b28">Silent Stories</text>
+    <text x="40" y="335" font-size="44" font-weight="400" fill="#2d3b28">Fading Memories</text>
+  </g>
+  
+  <!-- Active Item: Karan Aujla -->
+  <g font-family="Inter, -apple-system, sans-serif">
+    <text x="40" y="390" font-size="46" font-weight="800" fill="#050505">Karan Aujla</text>
+    <rect x="310" y="362" width="105" height="32" rx="16" fill="rgba(0,0,0,0.08)"/>
+    <text x="322" y="383" font-size="12" font-weight="600" fill="#111">Sound Design</text>
+    <text x="430" y="383" font-size="12" font-weight="600" fill="#333" opacity="0.7">[01 sep]</text>
+  </g>
+  
+  <!-- Floating Album Art Card -->
+  <g transform="translate(520, 180)">
+    <rect width="240" height="230" rx="24" fill="#889d80" shadow="0 20px 40px rgba(0,0,0,0.25)"/>
+    <rect width="240" height="230" rx="24" fill="url(#cardGrad)"/>
+    
+    <!-- Artist Silhouette -->
+    <path d="M120 70 C132 70 142 80 142 92 C142 104 132 114 120 114 C108 114 98 104 98 92 C98 80 108 70 120 70 Z M80 190 C80 145 95 125 120 125 C145 125 160 145 160 190 Z" fill="#1a2417"/>
+    <text x="120" y="45" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="1">KARAN AUJLA</text>
+    <text x="120" y="215" font-size="10" font-weight="600" fill="#ffffff" opacity="0.8" text-anchor="middle">ANTIDOTE B.D.G.</text>
+  </g>
+  
+  <defs>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9eb395"/>
+      <stop offset="100%" stop-color="#73886a"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Feature Block - NUMI Components</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        /* CSS reset & base */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            overflow: hidden; 
+            background: #fff; 
+            color: #1d1d1f; 
+        }
+        
+        /* Left Column (Sidebar) */
+        .sidebar { 
+            width: 50%; 
+            padding: 4rem; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            border-right: 1px solid #eaeaea; 
+            z-index: 10; 
+            background: white; 
+        }
+        .breadcrumbs { 
+            font-size: 0.85rem; 
+            color: #86868b; 
+            margin-bottom: 3rem; 
+            display: flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            font-weight: 500; 
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #86868b; }
+        .breadcrumbs a { color: #86868b; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #1d1d1f; }
+        .section-title { 
+            font-size: 0.8rem; 
+            font-weight: 600; 
+            color: #86868b; 
+            letter-spacing: 0.05em; 
+            text-transform: uppercase; 
+            margin-bottom: 1rem; 
+        }
+        .description { 
+            font-size: 1.15rem; 
+            line-height: 1.65; 
+            color: #1d1d1f; 
+            margin-bottom: 3rem; 
+            max-width: 600px; 
+            font-weight: 400; 
+        }
+        
+        .dependencies { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .dep-tag { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 0.5rem; 
+            background: #f5f5f7; 
+            border: 1px solid #e5e5e7; 
+            padding: 0.4rem 0.75rem; 
+            border-radius: 8px; 
+            font-size: 0.85rem; 
+            font-weight: 500; 
+            color: #1d1d1f; 
+        }
+        
+        /* Right Column (Preview Area) */
+        .preview-wrapper { 
+            width: 50%; 
+            position: relative; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; 
+            background-color: #000000;
+        }
+        
+        /* Action Buttons */
+        .actions { 
+            position: absolute; 
+            top: 1.5rem; 
+            right: 1.5rem; 
+            display: flex; 
+            gap: 0.25rem; 
+            z-index: 100; 
+            background: rgba(255, 255, 255, 0.12); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.25rem; 
+            border-radius: 10px; 
+            border: 1px solid rgba(255,255,255,0.15); 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3); 
+        }
+        .action-btn { 
+            width: 36px; 
+            height: 36px; 
+            border: none; 
+            background: transparent; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: #ffffff; 
+            transition: background 0.2s, transform 0.1s; 
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.15); }
+        .action-btn:active { transform: scale(0.92); }
+        .action-btn svg { width: 18px; height: 18px; stroke-width: 2; }
+
+        /* Stage Container */
+        .showcase-stage {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2.5rem 3rem;
+            position: relative;
+            user-select: none;
+        }
+
+        /* Left Accordion Buttons Column */
+        .accordion-column {
+            width: 48%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            z-index: 20;
+        }
+
+        .accordion-pill {
+            background: #1c1c1e;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 30px;
+            padding: 0.75rem 1.2rem;
+            color: #f5f5f7;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease, border-color 0.3s ease;
+            width: fit-content;
+            max-width: 100%;
+        }
+
+        .accordion-pill:hover {
+            background: #2c2c2e;
+            transform: translateX(4px);
+        }
+
+        .accordion-pill.active-pill {
+            background: #2c2c2e;
+            border-color: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 1.25rem 1.4rem;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .pill-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #ffffff;
+            width: 100%;
+        }
+
+        .pill-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            line-height: 1;
+            font-weight: 500;
+            color: rgba(255,255,255,0.85);
+            flex-shrink: 0;
+        }
+
+        .pill-body-text {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #a1a1a6;
+            font-weight: 400;
+        }
+        .pill-body-text strong {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* Color Swatches Container */
+        .color-swatches-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-top: 0.4rem;
+        }
+
+        .color-swatch-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .color-swatch-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .color-swatch-btn.selected-swatch {
+            border-color: #ffffff;
+            transform: scale(1.15);
+            box-shadow: 0 0 10px rgba(255,255,255,0.4);
+        }
+
+        .swatch-white { background: #dedede; }
+        .swatch-orange { background: #e85d04; }
+        .swatch-navy { background: #1d2440; }
+
+        /* Right Phone Showcase Area - Stacked Layers Smooth Transition */
+        .phone-showcase-column {
+            width: 48%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .phone-card-container {
+            width: 360px;
+            height: 480px;
+            border-radius: 28px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 1px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .phone-layer-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+            border-radius: 28px;
+            transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            transform: scale(0.96);
+            pointer-events: none;
+        }
+
+        .phone-layer-img.active-layer {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 10;
+        }
+
+        /* Ceramic Shield Zoom Fit */
+        #img-ceramic {
+            object-fit: cover;
+            object-position: center;
+            transform: scale(1.15);
+        }
+
+        #img-ceramic.active-layer {
+            opacity: 1;
+            transform: scale(1.22);
+            z-index: 10;
+        }
+
+        /* Action Button Bottom Touch Fit */
+        #img-action {
+            object-fit: contain;
+            object-position: bottom center;
+            transform-origin: bottom center;
+            transform: scale(0.98);
+        }
+
+        #img-action.active-layer {
+            opacity: 1;
+            transform: scale(1.02);
+            z-index: 10;
+        }
+
+        /* Immersive Pro Display Bottom Touch Fit */
+        #img-display {
+            object-fit: contain;
+            object-position: bottom center;
+            transform-origin: bottom center;
+            transform: scale(0.98);
+        }
+
+        #img-display.active-layer {
+            opacity: 1;
+            transform: scale(1.02);
+            z-index: 10;
+        }
+
+        /* Camera Control / Navy Bottom Touch Fit */
+        #img-navy {
+            object-fit: cover;
+            object-position: bottom center;
+            transform: scale(1.04);
+        }
+
+        #img-navy.active-layer {
+            opacity: 1;
+            transform: scale(1.08);
+            z-index: 10;
+        }
+
+        /* Toast notification */
+        .toast-msg {
+            position: absolute;
+            top: 5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: #1d1d1f;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 200;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 80vh; }
+            .showcase-stage { flex-direction: column; padding: 1.5rem; gap: 2rem; overflow-y: auto; }
+            .accordion-column { width: 100%; }
+            .phone-showcase-column { width: 100%; height: 380px; }
+            .phone-card-container { width: 280px; height: 360px; border-radius: 20px; }
+            .phone-layer-img { border-radius: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-msg">Copied to clipboard</div>
+
+    <!-- Left Column (Sidebar) -->
+    <div class="sidebar">
+        <div class="breadcrumbs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>
+            <a href="/components">Components</a> &bull; Free &bull; Out of the box
+        </div>
+        
+        <div class="section-title">Apple Feature Block</div>
+        <div class="description">
+            Interactive iPhone feature showcase with expandable details, color picker, and carousel navigation. Features smooth transitions and responsive design for both mobile and desktop.
+        </div>
+        
+        <div class="section-title">Dependencies</div>
+        <div class="dependencies">
+            <div class="dep-tag">framer-motion</div>
+            <div class="dep-tag">lucide-react</div>
+            <div class="dep-tag">tailwind-merge</div>
+        </div>
+    </div>
+
+    <!-- Right Column (Preview Area) -->
+    <div class="preview-wrapper" id="previewWrapper">
+        
+        <!-- Action Buttons -->
+        <div class="actions">
+            <button class="action-btn" id="resetBtn" title="Reset Features">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+            </button>
+            <button class="action-btn" id="copyCodeBtn" title="Copy Component Link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+            </button>
+            <button class="action-btn" id="fullscreenBtn" title="Toggle Fullscreen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 2-2v-3M3 16v3a2 2 0 0 2 2h3"></path></svg>
+            </button>
+        </div>
+
+        <!-- Stage Container -->
+        <div class="showcase-stage">
+
+            <!-- Accordion Column -->
+            <div class="accordion-column" id="accordionCol">
+                <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Phone Showcase Column (Exact Stacked Image Layers) -->
+            <div class="phone-showcase-column">
+                <div class="phone-card-container">
+                    <img id="img-hero" class="phone-layer-img active-layer" src="/images/iphone/hero-orange.png" alt="iPhone 17 Pro Hero View" />
+                    <img id="img-orange" class="phone-layer-img" src="/images/iphone/orange.png" alt="iPhone 17 Pro Cosmic Orange" />
+                    <img id="img-silver" class="phone-layer-img" src="/images/iphone/silver.png" alt="iPhone 17 Pro Silver" />
+                    <img id="img-navy" class="phone-layer-img" src="/images/iphone/navy.png" alt="iPhone 17 Pro Deep Navy" />
+                    <img id="img-vapor" class="phone-layer-img" src="/images/iphone/vapor.png" alt="iPhone 17 Pro Vapor Chamber Thermal Heatmap" />
+                    <img id="img-ceramic" class="phone-layer-img" src="/images/iphone/ceramic.png" alt="iPhone 17 Pro Ceramic Shield Glass" />
+                    <img id="img-display" class="phone-layer-img" src="/images/iphone/display.png" alt="iPhone 17 Pro Immersive Pro Display" />
+                    <img id="img-action" class="phone-layer-img" src="/images/iphone/action.png" alt="iPhone 17 Pro Action Button Shortcuts" />
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        const FEATURES = [
+            {
+                id: "colors",
+                name: "Colors",
+                icon: "●",
+                text: "<strong>Colors.</strong> Choose from three bold finishes. iPhone 17 Pro shown in Cosmic Orange.",
+                hasColors: true,
+                targetImg: "hero"
+            },
+            {
+                id: "vapor",
+                name: "Vapor Chamber",
+                icon: "+",
+                text: "<strong>Vapor Chamber.</strong> Deionized water sealed inside moves heat away from the A19 Pro chip, allowing for even higher sustained performance.",
+                hasColors: false,
+                targetImg: "vapor"
+            },
+
+            {
+                id: "display",
+                name: "Immersive Pro Display",
+                icon: "+",
+                text: "<strong>Immersive Pro Display.</strong> Super Retina XDR with ProMotion up to 120Hz and 3000 nits peak outdoor brightness.",
+                hasColors: false,
+                targetImg: "display"
+            },
+
+            {
+                id: "action",
+                name: "Action Button",
+                icon: "+",
+                text: "<strong>Action Button.</strong> Customizable shortcut key to trigger Translate, Voice Memos, Silent mode, or custom Shortcuts.",
+                hasColors: false,
+                targetImg: "action"
+            }
+        ];
+
+        let activeFeatureId = "colors";
+        let selectedColor = "hero"; // "hero" | "orange" | "white" | "navy"
+
+        const accordionCol = document.getElementById('accordionCol');
+        const toast = document.getElementById('toast');
+
+        function renderAccordion() {
+            accordionCol.innerHTML = "";
+            FEATURES.forEach(feat => {
+                const isActive = feat.id === activeFeatureId;
+                const pill = document.createElement('div');
+                pill.className = `accordion-pill ${isActive ? 'active-pill' : ''}`;
+                
+                if (!isActive) {
+                    pill.innerHTML = `
+                        <span class="pill-icon" style="${feat.id === 'colors' ? 'background:'+ (selectedColor === 'orange' ? '#e85d04' : selectedColor === 'white' ? '#fff' : selectedColor === 'navy' ? '#1d2440' : '#e85d04') : ''}">
+                            ${feat.id === 'colors' ? '' : '+'}
+                        </span>
+                        <span>${feat.name}</span>
+                    `;
+                } else {
+                    let swatchesHTML = "";
+                    if (feat.hasColors) {
+                        swatchesHTML = `
+                            <div class="color-swatches-row">
+                                <div class="color-swatch-btn swatch-white ${selectedColor === 'white' ? 'selected-swatch' : ''}" data-color="white"></div>
+                                <div class="color-swatch-btn swatch-orange ${selectedColor === 'orange' ? 'selected-swatch' : ''}" data-color="orange"></div>
+                            </div>
+                        `;
+                    }
+                    pill.innerHTML = `
+                        <div class="pill-header">
+                            <span class="pill-icon" style="${feat.id === 'colors' ? 'background:'+ (selectedColor === 'orange' ? '#e85d04' : selectedColor === 'white' ? '#fff' : '#e85d04') : ''}">
+                                ${feat.id === 'colors' ? '' : '–'}
+                            </span>
+                            <span>${feat.name}</span>
+                        </div>
+                        <div class="pill-body-text">${feat.text}</div>
+                        ${swatchesHTML}
+                    `;
+                }
+
+                pill.addEventListener('click', (e) => {
+                    const swatchClick = e.target.closest('.color-swatch-btn');
+                    if (swatchClick) {
+                        selectedColor = swatchClick.dataset.color;
+                        renderAccordion();
+                        updateActiveLayer();
+                        return;
+                    }
+                    if (activeFeatureId !== feat.id) {
+                        activeFeatureId = feat.id;
+                        renderAccordion();
+                        updateActiveLayer();
+                    }
+                });
+
+                accordionCol.appendChild(pill);
+            });
+        }
+
+        function updateActiveLayer() {
+            let activeKey = "hero";
+            if (activeFeatureId === "colors") {
+                if (selectedColor === "white") activeKey = "silver";
+                else if (selectedColor === "orange") activeKey = "orange";
+                else activeKey = "hero";
+            } else {
+                const feat = FEATURES.find(f => f.id === activeFeatureId);
+                activeKey = feat ? feat.targetImg : "hero";
+            }
+
+            const allLayers = document.querySelectorAll('.phone-layer-img');
+            const targetLayer = document.getElementById(`img-${activeKey}`);
+
+            allLayers.forEach(layer => {
+                if (layer === targetLayer) {
+                    layer.classList.add('active-layer');
+                } else {
+                    layer.classList.remove('active-layer');
+                }
+            });
+        }
+
+        renderAccordion();
+        updateActiveLayer();
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        // Reset button
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            activeFeatureId = "colors";
+            selectedColor = "hero";
+            renderAccordion();
+            updateActiveLayer();
+            showToast('Reset features');
+        });
+
+        // Copy button
+        document.getElementById('copyCodeBtn').addEventListener('click', () => {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                showToast('Link copied to clipboard');
+            });
+        });
+
+        // Fullscreen button
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        const previewWrapper = document.getElementById('previewWrapper');
+        let isFullscreen = false;
+
+        fullscreenBtn.addEventListener('click', () => {
+            if (!isFullscreen) {
+                if (previewWrapper.requestFullscreen) previewWrapper.requestFullscreen();
+                else if (previewWrapper.webkitRequestFullscreen) previewWrapper.webkitRequestFullscreen();
+                isFullscreen = true;
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                isFullscreen = false;
+            }
+        });
+    </script>
+</body>
+</html>

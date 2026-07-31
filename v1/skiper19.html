@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Svg follow scroll - NUMI Components</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", "SF Pro Text", system-ui, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #111;
+        }
+
+        /* ── Left Sidebar (Consistent with NUMI Pages) ───────────────────── */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+        }
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #666; }
+        .breadcrumbs a { color: #888; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #111; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+        .dependencies { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #eaeaea;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ── Right Preview Canvas ─────────────────────────────────────────── */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            background: #FAF9F0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+        }
+
+        /* Action Buttons Toolbar */
+        .actions {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            display: flex;
+            gap: 0.35rem;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        .action-btn {
+            height: 36px;
+            padding: 0 0.75rem;
+            border: none; background: transparent;
+            border-radius: 7px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem;
+            color: #333;
+            font-size: 0.78rem; font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s, color 0.2s;
+        }
+        .action-btn:hover { background: rgba(0,0,0,0.08); color: #000; }
+        .action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+        /* Scroll Canvas Container */
+        .scroll-canvas {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            position: relative;
+            scroll-behavior: smooth;
+        }
+        .scroll-canvas::-webkit-scrollbar { width: 5px; }
+        .scroll-canvas::-webkit-scrollbar-track { background: transparent; }
+        .scroll-canvas::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
+
+        /* Canvas Scroll Container */
+        .canvas-height-container {
+            width: 100%;
+            position: relative;
+        }
+
+        /* Hero Content (Positioned naturally at top of canvas) */
+        .hero-content {
+            position: absolute;
+            top: 18vh;
+            left: 0;
+            width: 100%;
+            z-index: 10;
+            text-align: center;
+            padding: 0 2rem;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-title {
+            font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+            font-weight: 500;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            color: #1e293b;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+        }
+
+        .hero-subtitle {
+            margin-top: 1.8rem;
+            font-size: 0.95rem;
+            font-weight: 400;
+            color: #475569;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 0.35rem 1rem;
+            border-radius: 20px;
+            border: 1px solid rgba(0,0,0,0.06);
+            pointer-events: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .scroll-indicator-arrow {
+            animation: bounce 1.8s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(3px); }
+        }
+
+        /* SVG Vector Path Canvas - Display block with natural height auto to prevent aspect-ratio CSS collapse */
+        .svg-container {
+            display: block;
+            width: 100%;
+            height: auto;
+            pointer-events: none;
+            z-index: 5;
+            overflow: visible;
+        }
+        .svg-path-follow {
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: stroke-dashoffset 0.05s linear;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: absolute;
+            top: 4.5rem; left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(9, 9, 11, 0.95);
+            color: #fff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.8rem; font-weight: 500;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+            opacity: 0; pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 200;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 75vh; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left Sidebar (Consistent with NUMI UI standard layout) ─────────────── -->
+<div class="sidebar">
+    <div class="breadcrumbs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <a href="/components">Components</a> &bull; Free &bull; Scroll Effects
+    </div>
+
+    <div class="section-title">Svg follow scroll</div>
+    <div class="description">
+        A scroll-driven stroke animation that follows scroll progress with a beautiful curved path. Features a dynamic SVG path that fills based on scroll position, creating an engaging visual effect that responds to user scrolling.
+    </div>
+
+    <div class="section-title">Dependencies</div>
+    <div class="dependencies">
+        <div class="dep-tag">framer-motion</div>
+        <div class="dep-tag">lucide-react</div>
+    </div>
+</div>
+
+<!-- ── Right Preview Canvas ────────────────────────────────────────────────── -->
+<div class="preview-wrapper" id="previewWrapper">
+
+    <!-- Action Toolbar (Replay, Copy Link, Fullscreen) -->
+    <div class="actions">
+        <button class="action-btn" id="replayBtn" title="Replay">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="copyBtn" title="Copy Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Scroll Canvas Container -->
+    <div class="scroll-canvas" id="scrollCanvas">
+        <div class="canvas-height-container">
+
+            <!-- Hero Title Text Overlay (Positioned over the top SVG loops) -->
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    The Stroke<br>
+                    That follows the<br>
+                    Scroll Progress
+                </h1>
+                <div class="hero-subtitle">
+                    <span>Scroll down to see the effect</span>
+                    <svg class="scroll-indicator-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                </div>
+            </div>
+
+            <!-- Dynamic Curved SVG Path Overlay (Natural height:auto based on viewBox 1278x2700) -->
+            <svg class="svg-container" width="100%" height="auto" viewBox="0 0 1278 2700" fill="none" overflow="visible">
+                <path id="scrollPath" class="svg-path-follow"
+                    d="M876.605 394.131C788.982 335.917 696.198 358.139 691.836 416.303C685.453 501.424 853.722 498.43 941.95 409.714C1016.1 335.156 1008.64 186.907 906.167 142.846C807.014 100.212 712.699 198.494 789.049 245.127C889.053 306.207 986.062 116.979 840.548 43.3233C743.932 -5.58141 678.027 57.1682 672.279 112.188C666.53 167.208 712.538 172.943 736.353 163.088C760.167 153.234 764.14 120.924 746.651 93.3868C717.461 47.4252 638.894 77.8642 601.018 116.979C568.164 150.908 557 201.079 576.467 246.924C593.342 286.664 630.24 310.55 671.68 302.614C756.114 286.446 729.747 206.546 681.86 186.442C630.54 164.898 492 209.318 495.026 287.644C496.837 334.494 518.402 366.466 582.455 367.287C680.013 368.538 771.538 299.456 898.634 292.434C1007.02 286.446 1192.67 309.384 1242.36 382.258C1266.99 418.39 1273.65 443.108 1247.75 474.477C1217.32 511.33 1149.4 511.259 1096.84 466.093C1044.29 420.928 1029.14 380.576 1033.97 324.172C1038.31 273.428 1069.55 228.986 1117.2 216.384C1152.2 207.128 1188.29 213.629 1194.45 245.127C1201.49 281.062 1132.22 280.104 1100.44 272.673C1065.32 264.464 1044.22 234.837 1032.77 201.413C1019.29 162.061 1029.71 131.126 1056.44 100.965C1086.19 67.4032 1143.96 54.5526 1175.78 86.1513C1207.02 117.17 1186.81 143.379 1156.22 166.691C1112.57 199.959 1052.57 186.238 999.784 155.164C957.312 130.164 899.171 63.7054 931.284 26.3214C952.068 2.12513 996.288 3.87363 1007.22 43.58C1018.15 83.2749 1003.56 122.644 975.969 163.376C948.377 204.107 907.272 255.122 913.558 321.045C919.727 385.734 990.968 497.068 1063.84 503.35C1111.46 507.456 1166.79 511.984 1175.68 464.527C1191.52 379.956 1101.26 334.985 1030.29 377.017C971.109 412.064 956.297 483.647 953.797 561.655C947.587 755.413 1197.56 941.828 936.039 1140.66C745.771 1285.32 321.926 950.737 134.536 1202.19C-6.68295 1391.68 -53.4837 1655.38 131.935 1760.5C478.381 1956.91 1124.19 1515 1201.28 1997.83C1273.66 2451.23 100.805 1864.7 303.794 2668.89"
+                    stroke="#C2F84F"
+                    stroke-width="20"
+                />
+            </svg>
+
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+</div>
+
+<!-- ── JavaScript Handlers ────────────────────────────────────────────────── -->
+<script>
+window.addEventListener('load', function() {
+    const scrollCanvas = document.getElementById('scrollCanvas');
+    const path = document.getElementById('scrollPath');
+    const toast = document.getElementById('toast');
+
+    // Get exact length of the SVG path
+    const pathLength = path.getTotalLength();
+    
+    // Set dash array to total path length
+    path.style.strokeDasharray = pathLength + ' ' + pathLength;
+    
+    // Function to calculate path stroke fill based on scroll progress
+    function updatePathProgress() {
+        const scrollTop = scrollCanvas.scrollTop;
+        const maxScroll = scrollCanvas.scrollHeight - scrollCanvas.clientHeight;
+        
+        if (maxScroll <= 0) return;
+        
+        const scrollProgress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+        
+        // Map scrollYProgress [0, 1] to pathLength [0.5, 1]
+        const currentPathFraction = 0.5 + (scrollProgress * 0.5);
+        const dashOffset = pathLength * (1 - currentPathFraction);
+
+        path.style.strokeDashoffset = dashOffset;
+    }
+
+    scrollCanvas.addEventListener('scroll', updatePathProgress, { passive: true });
+    updatePathProgress();
+
+    // Toast Notification helper
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    // Action button handlers
+    document.getElementById('replayBtn').addEventListener('click', () => {
+        scrollCanvas.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Scrolled to Top');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(window.location.href);
+        showToast('Link copied to clipboard');
+    });
+
+    const wrapper = document.getElementById('previewWrapper');
+    const fsBtn = document.getElementById('fsBtn');
+    fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+            (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen).call(wrapper);
+        } else {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        }
+    });
+});
+</script>
+</body>
+</html>

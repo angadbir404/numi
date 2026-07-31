@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Card Stack with GSAP and Rotate - NUMI Components</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", "SF Pro Text", system-ui, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #111;
+        }
+
+        /* ── Left Sidebar ─────────────────────────────────────────────────── */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+        }
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #666; }
+        .breadcrumbs a { color: #888; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #111; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+        .dependencies { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #eaeaea;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ── Right Preview (Scroll Canvas) ────────────────────────────────── */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            height: 100%;
+            overflow: hidden;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+        }
+
+        /* Action Buttons (Standard NUMI Frosted Glass Toolbar) */
+        .actions {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            display: flex;
+            gap: 0.35rem;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.06);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        .action-btn {
+            height: 36px;
+            padding: 0 0.75rem;
+            border: none; background: transparent;
+            border-radius: 7px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem;
+            color: #333;
+            font-size: 0.78rem; font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s, color 0.2s;
+        }
+        .action-btn:hover { background: rgba(0,0,0,0.08); color: #000; }
+        .action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+        /* Scroll Container */
+        .scroll-canvas {
+            height: 100%;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            padding: 12vh 2.5rem 30vh 2.5rem;
+        }
+        .scroll-canvas::-webkit-scrollbar { width: 5px; }
+        .scroll-canvas::-webkit-scrollbar-track { background: transparent; }
+        .scroll-canvas::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 4px; }
+
+        /* Header inside preview (SF Pro Rounded) */
+        .preview-header {
+            text-align: center;
+            margin-bottom: 5vh;
+            color: #09090b;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+        }
+        .preview-header span {
+            font-size: 0.78rem;
+            letter-spacing: 0.15em;
+            color: #71717a;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        .preview-header h2 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-top: 0.4rem;
+            letter-spacing: -0.02em;
+            color: #09090b;
+        }
+
+        /* ── Sticky Card Stack Container with Rotation ────────────────────── */
+        .cards-stack-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 38vh;
+            padding-bottom: 15vh;
+        }
+
+        .sticky-card {
+            position: sticky;
+            top: 14%;
+            width: min(92%, 460px);
+            aspect-ratio: 1 / 1.05;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.05);
+            transform-origin: center center;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            background-size: cover;
+            background-position: center;
+            margin: 0 auto;
+        }
+
+        /* High Quality Aesthetic Images */
+        .card-1 {
+            background-image: url('/images/card_stack_1.jpg');
+        }
+        .card-2 {
+            background-image: url('/images/card_stack_2.png');
+        }
+        .card-3 {
+            background-image: url('/images/card_stack_3.png');
+        }
+        .card-4 {
+            background-image: url('/images/card_stack_4.png');
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: absolute;
+            top: 4.5rem; left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(9, 9, 11, 0.95);
+            color: #fff;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.8rem; font-weight: 500;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+            opacity: 0; pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 200;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 65vh; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left Sidebar ──────────────────────────────────────────────────────────── -->
+<div class="sidebar">
+    <div class="breadcrumbs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <a href="/components">Components</a> &bull; Free &bull; Scroll Effects
+    </div>
+
+    <div class="section-title">Card stack with gsap and rotate</div>
+    <div class="description">
+        Interactive sticky card stack with GSAP-powered scroll animations. Features a collection of cards that scale, rotate, and transform as users scroll, creating an engaging parallax effect with smooth GSAP animations and Lenis smooth scrolling.
+    </div>
+
+    <div class="section-title">Dependencies</div>
+    <div class="dependencies">
+        <div class="dep-tag">gsap</div>
+        <div class="dep-tag">framer-motion</div>
+        <div class="dep-tag">lenis</div>
+    </div>
+</div>
+
+<!-- ── Right Preview (Scroll Canvas) ────────────────────────────────────────── -->
+<div class="preview-wrapper" id="previewWrapper">
+
+    <!-- Action Buttons (Standard NUMI Toolbar) -->
+    <div class="actions">
+        <button class="action-btn" id="replayBtn" title="Replay">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="copyBtn" title="Copy Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+                <path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+                <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+                <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Scroll Canvas Container -->
+    <div class="scroll-canvas" id="scrollCanvas">
+        
+        <div class="preview-header">
+            <span>GSAP PARALLAX & ROTATION</span>
+            <h2>Card Stack Rotate</h2>
+        </div>
+
+        <div class="cards-stack-wrapper">
+            <!-- Clean Full-Bleed Aesthetic Image Cards without text -->
+            <div class="sticky-card card-1" id="card1"></div>
+            <div class="sticky-card card-2" id="card2"></div>
+            <div class="sticky-card card-3" id="card3"></div>
+            <div class="sticky-card card-4" id="card4"></div>
+        </div>
+
+    </div>
+
+    <div id="toast" class="toast"></div>
+</div>
+
+<script>
+window.addEventListener('load', function() {
+    const scrollCanvas = document.getElementById('scrollCanvas');
+    const toast = document.getElementById('toast');
+    const cards = [
+        { el: document.getElementById('card1'), rotate: -6 },
+        { el: document.getElementById('card2'), rotate: 6 },
+        { el: document.getElementById('card3'), rotate: -4 },
+        { el: document.getElementById('card4'), rotate: 0 }
+    ];
+
+    // GSAP-inspired smooth scroll scaling & rotation logic
+    function updateCardStackRotate() {
+        cards.forEach((item, index) => {
+            if (index < cards.length - 1) {
+                const rect = item.el.getBoundingClientRect();
+                const nextCardRect = cards[index + 1].el.getBoundingClientRect();
+                const distanceToNext = nextCardRect.top - rect.top;
+                
+                if (distanceToNext < 220) {
+                    const overlapRatio = (220 - distanceToNext) / 220;
+                    const scaleFactor = Math.max(0.86, 1 - overlapRatio * 0.14);
+                    const currentRotate = item.rotate * overlapRatio;
+                    item.el.style.transform = `scale(${scaleFactor}) rotate(${currentRotate}deg)`;
+                } else {
+                    item.el.style.transform = `scale(1) rotate(0deg)`;
+                }
+            }
+        });
+    }
+
+    scrollCanvas.addEventListener('scroll', updateCardStackRotate);
+    updateCardStackRotate();
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    // Action button handlers
+    document.getElementById('replayBtn').addEventListener('click', () => {
+        scrollCanvas.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Scrolled to Top');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(window.location.href);
+        showToast('Link copied to clipboard');
+    });
+
+    const wrapper = document.getElementById('previewWrapper');
+    const fsBtn = document.getElementById('fsBtn');
+    fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+            (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen).call(wrapper);
+        } else {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        }
+    });
+});
+</script>
+</body>
+</html>

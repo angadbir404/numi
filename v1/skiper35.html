@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hover expand - NUMI Components</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", "SF Pro Text", system-ui, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #111;
+        }
+
+        /* ── Left Sidebar (Consistent with NUMI Pages) ─────────────────── */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+        }
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #666; }
+        .breadcrumbs a { color: #888; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #111; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+        .dependencies { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #eaeaea;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ── Right Preview Canvas ─────────────────────────────────────────── */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            background: #080808;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Action Buttons Toolbar */
+        .actions {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            display: flex;
+            gap: 0.35rem;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .action-btn {
+            height: 36px;
+            padding: 0 0.75rem;
+            border: none; background: transparent;
+            border-radius: 7px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem;
+            color: #fff;
+            font-size: 0.78rem; font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s, color 0.2s;
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.22); color: #fff; }
+        .action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+        /* Accordion Gallery Container */
+        .accordion-gallery {
+            display: flex;
+            width: 100%;
+            max-width: 1000px;
+            height: 100%;
+            max-height: 780px;
+            overflow: hidden;
+            background: #080808;
+            padding: 0.5rem;
+            margin: 0 auto;
+            gap: 0.35rem;
+        }
+
+        /* 5 Vertical Panels */
+        .panel {
+            position: relative;
+            flex: 1;
+            min-width: 44px;
+            max-width: 70px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            border-radius: 14px;
+            transition: flex 0.55s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            overflow: hidden;
+            user-select: none;
+            background: #111;
+        }
+
+        /* Expanded Panel */
+        .panel.active,
+        .panel:hover {
+            flex: 5;
+            max-width: 580px;
+        }
+
+        /* Clean Vertical Label Overlay (No dark gradient boundary) */
+        .panel-label {
+            position: absolute;
+            left: 0.8rem;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            padding: 1.8rem 0;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            z-index: 20;
+            white-space: nowrap;
+            pointer-events: none;
+            flex-shrink: 0;
+            background: none;
+        }
+
+        .panel-year {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.65);
+            letter-spacing: 0.05em;
+            transition: color 0.3s;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            letter-spacing: -0.01em;
+            transition: color 0.3s;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.85);
+        }
+
+        .panel.active .panel-year,
+        .panel:hover .panel-year {
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .panel.active .panel-title,
+        .panel:hover .panel-title {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* Expanded Image Card Box - Edge to edge full bleed with no low-brightness boundaries */
+        .image-box {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            overflow: hidden;
+            opacity: 0;
+            transform: scale(0.98);
+            transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            background: #18181b;
+            z-index: 5;
+        }
+
+        .panel.active .image-box,
+        .panel:hover .image-box {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+            display: block;
+            filter: brightness(1) contrast(1);
+        }
+
+        /* Toast notification */
+        .toast {
+            position: absolute;
+            top: 4.5rem; left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(255, 255, 255, 0.95);
+            color: #111;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+            opacity: 0; pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 200;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 75vh; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left Sidebar (Consistent with NUMI UI standard layout) ─────────────── -->
+<div class="sidebar">
+    <div class="breadcrumbs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <a href="/components">Components</a> &bull; Free &bull; Crazy Hover
+    </div>
+
+    <div class="section-title">Hover expand</div>
+    <div class="description">
+        An interactive project showcase gallery with expandable panels that reveal project images on hover or click. Features smooth spring animations, responsive design for mobile and desktop, and a curated collection of creative projects. Perfect for portfolio displays and project presentations with engaging user interactions.
+    </div>
+
+    <div class="section-title">Dependencies</div>
+    <div class="dependencies">
+        <div class="dep-tag">framer-motion</div>
+        <div class="dep-tag">gsap</div>
+        <div class="dep-tag">tailwindcss</div>
+    </div>
+</div>
+
+<!-- ── Right Preview Canvas ────────────────────────────────────────────────── -->
+<div class="preview-wrapper" id="previewWrapper">
+
+    <!-- Action Toolbar (Replay, Copy Link, Fullscreen) -->
+    <div class="actions">
+        <button class="action-btn" id="replayBtn" title="Reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="copyBtn" title="Copy Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Accordion Vertical Panels Container (EXACTLY 5 STUNNING ELEMENTS - FULL BLEED EDGE TO EDGE IMAGES) -->
+    <div class="accordion-gallery" id="accordionGallery">
+
+        <!-- Panel 1 (Neon Pulse ® Agency) -->
+        <div class="panel active">
+            <div class="panel-label">
+                <span class="panel-title">Neon Pulse ® Agency</span>
+                <span class="panel-year">2024</span>
+            </div>
+            <div class="image-box">
+                <img src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=1000&q=80" alt="Neon Pulse Agency Artwork" />
+            </div>
+        </div>
+
+        <!-- Panel 2 (Midnight Canvas) -->
+        <div class="panel">
+            <div class="panel-label">
+                <span class="panel-title">Midnight Canvas</span>
+                <span class="panel-year">2024</span>
+            </div>
+            <div class="image-box">
+                <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80" alt="3D Glass Sculpture" />
+            </div>
+        </div>
+
+        <!-- Panel 3 (Echo Digital Lab) -->
+        <div class="panel">
+            <div class="panel-label">
+                <span class="panel-title">Echo Digital Lab</span>
+                <span class="panel-year">2024</span>
+            </div>
+            <div class="image-box">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=80" alt="High Contrast Portrait" />
+            </div>
+        </div>
+
+        <!-- Panel 4 (Skiper Creative ® Co) -->
+        <div class="panel">
+            <div class="panel-label">
+                <span class="panel-title">Skiper Creative ® Co</span>
+                <span class="panel-year">2024</span>
+            </div>
+            <div class="image-box">
+                <img src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1000&q=80" alt="3D Fluid Waves" />
+            </div>
+        </div>
+
+        <!-- Panel 5 (Cosmic Brew Studios) -->
+        <div class="panel">
+            <div class="panel-label">
+                <span class="panel-title">Cosmic Brew Studios</span>
+                <span class="panel-year">2024</span>
+            </div>
+            <div class="image-box">
+                <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1000&q=80" alt="Cyberpunk Geometry" />
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+</div>
+
+<!-- ── JavaScript Handlers ────────────────────────────────────────────────── -->
+<script>
+window.addEventListener('load', function() {
+    const panels = document.querySelectorAll('.panel');
+    const toast = document.getElementById('toast');
+
+    panels.forEach(panel => {
+        panel.addEventListener('mouseenter', () => {
+            panels.forEach(p => p.classList.remove('active'));
+            panel.classList.add('active');
+        });
+        panel.addEventListener('click', () => {
+            panels.forEach(p => p.classList.remove('active'));
+            panel.classList.add('active');
+        });
+    });
+
+    // Toast Notification helper
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    // Action button handlers
+    document.getElementById('replayBtn').addEventListener('click', () => {
+        panels.forEach(p => p.classList.remove('active'));
+        if (panels.length > 0) panels[0].classList.add('active');
+        showToast('Reset to First Panel');
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+        navigator.clipboard.writeText(window.location.href);
+        showToast('Link copied to clipboard');
+    });
+
+    const wrapper = document.getElementById('previewWrapper');
+    const fsBtn = document.getElementById('fsBtn');
+    fsBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+            (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen).call(wrapper);
+        } else {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        }
+    });
+});
+</script>
+</body>
+</html>

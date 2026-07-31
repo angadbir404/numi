@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nike menu - NUMI Components</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", "SF Pro Text", system-ui, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background: #fff;
+            color: #111;
+        }
+
+        /* ── Left Sidebar (Consistent with NUMI Pages) ─────────────────── */
+        .sidebar {
+            width: 50%;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid #eaeaea;
+            z-index: 10;
+            background: white;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+        }
+        .breadcrumbs {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        .breadcrumbs svg { width: 14px; height: 14px; color: #666; }
+        .breadcrumbs a { color: #888; text-decoration: none; transition: color 0.2s; }
+        .breadcrumbs a:hover { color: #111; }
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #888;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+        .description {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 3rem;
+            max-width: 600px;
+            font-weight: 400;
+        }
+        .dependencies { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .dep-tag {
+            display: inline-flex;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid #eaeaea;
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* ── Right Preview Canvas ─────────────────────────────────────────── */
+        .preview-wrapper {
+            width: 50%;
+            position: relative;
+            background: #000000;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* Action Buttons Toolbar */
+        .actions {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.2rem;
+            display: flex;
+            gap: 0.35rem;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 0.3rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .action-btn {
+            height: 36px;
+            padding: 0 0.75rem;
+            border: none; background: transparent;
+            border-radius: 7px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            gap: 0.4rem;
+            color: #fff;
+            font-size: 0.78rem; font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+            transition: background 0.2s, color 0.2s;
+        }
+        .action-btn:hover { background: rgba(255,255,255,0.15); }
+        .action-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+
+        /* ── Nike Main Canvas Stage ────────────────────────────────────── */
+        .nike-stage {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.5rem;
+            overflow: hidden;
+        }
+
+        /* Floating Top Navbar Pill */
+        .navbar-pill {
+            width: 90%;
+            max-width: 480px;
+            height: 56px;
+            background: rgba(22, 22, 22, 0.85);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.4rem;
+            z-index: 80;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Nike RUN Logo */
+        .nike-run-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: #ffffff;
+            font-weight: 900;
+            font-style: italic;
+            font-size: 1.15rem;
+            letter-spacing: -0.03em;
+            text-decoration: none;
+            user-select: none;
+        }
+        .nike-swoosh {
+            width: 42px;
+            height: 20px;
+            fill: #ffffff;
+        }
+
+        /* Toggle Menu Button */
+        .menu-btn {
+            font-family: 'Inter', sans-serif;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            color: #ffffff;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: opacity 0.2s;
+        }
+        .menu-btn:hover { opacity: 0.8; }
+
+        /* Hero Content Banner */
+        .hero-banner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-top: 3rem;
+            z-index: 10;
+            user-select: none;
+        }
+
+        .hero-swoosh {
+            width: 72px;
+            height: 32px;
+            fill: #ff2600;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-title {
+            font-size: 3.6rem;
+            font-weight: 900;
+            font-style: italic;
+            color: #ff2600;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+            text-shadow: 0 0 40px rgba(255, 38, 0, 0.3);
+        }
+
+        .hero-sub {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: #ff2600;
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .hero-sub sup {
+            font-size: 1.1rem;
+            font-weight: 800;
+            vertical-align: super;
+            margin-left: 0.2rem;
+        }
+
+        .hero-date {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #ff2600;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            margin-top: 0.5rem;
+        }
+
+        .hero-time {
+            font-size: 2.8rem;
+            font-weight: 900;
+            color: #ff2600;
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+
+        /* Bottom Marathon Crowd Preview Card */
+        .marathon-card {
+            width: 95%;
+            height: 180px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.8)), url('/images/x.com/32.jpeg') center/cover no-repeat;
+            border-radius: 28px 28px 0 0;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            filter: grayscale(80%) contrast(120%);
+        }
+
+        /* ── Expandable Overlay Menu Card ────────────────────────────────── */
+        .overlay-menu {
+            position: absolute;
+            top: 5.5rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px) scale(0.96);
+            width: 90%;
+            max-width: 480px;
+            background: rgba(18, 18, 18, 0.96);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem 1.8rem 1.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.8rem;
+            z-index: 70;
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .overlay-menu.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(-50%) translateY(0) scale(1);
+        }
+
+        /* City Stack List */
+        .city-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            width: 100%;
+        }
+
+        .city-item {
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: #ff2600;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.2s, text-shadow 0.2s;
+            position: relative;
+            user-select: none;
+        }
+
+        .city-item:hover {
+            transform: scale(1.05);
+            text-shadow: 0 0 25px rgba(255, 38, 0, 0.7);
+        }
+
+        .city-item sup {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #ff2600;
+            vertical-align: super;
+            margin-left: 0.3rem;
+            opacity: 0.9;
+        }
+
+        /* Footer Links Pill */
+        .footer-pill-links {
+            width: 100%;
+            height: 48px;
+            background: rgba(30, 30, 30, 0.8);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.2rem;
+            color: #a0a0a0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .footer-pill-links a {
+            color: #a0a0a0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer-pill-links a:hover { color: #ffffff; }
+
+        /* Footer Language Switcher Pill */
+        .footer-pill-lang {
+            width: 100%;
+            height: 48px;
+            background: rgba(30, 30, 30, 0.8);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .lang-btn {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #777777;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+        }
+
+        .lang-btn.active {
+            color: #ff2600;
+        }
+        .lang-btn:hover:not(.active) {
+            color: #ffffff;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: absolute;
+            top: 4.5rem; left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            background: rgba(255, 255, 255, 0.95);
+            color: #000;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "ui-rounded", sans-serif;
+            opacity: 0; pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.16,1,0.3,1);
+            z-index: 200;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 1024px) {
+            body { flex-direction: column; overflow: auto; }
+            .sidebar { width: 100%; padding: 2rem; border-right: none; border-bottom: 1px solid #eaeaea; }
+            .preview-wrapper { width: 100%; height: 75vh; }
+            .hero-title { font-size: 2.5rem; }
+            .hero-sub, .hero-date, .hero-time { font-size: 2rem; }
+            .city-item { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Left Sidebar (Consistent with NUMI UI standard layout) ─────────────── -->
+<div class="sidebar">
+    <div class="breadcrumbs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <a href="/components">Components</a> &bull; Free &bull; OG NavBars
+    </div>
+
+    <div class="section-title">Nike menu</div>
+    <div class="description">
+        Nike-inspired navigation menu with expandable full-screen overlay and city tour data display. Features smooth animations, backdrop blur effects, and responsive design inspired by afterdarktour.nike.com
+    </div>
+
+    <div class="section-title">Dependencies</div>
+    <div class="dependencies">
+        <div class="dep-tag">framer-motion</div>
+        <div class="dep-tag">react</div>
+        <div class="dep-tag">tailwindcss</div>
+        <div class="dep-tag">lucide-react</div>
+    </div>
+</div>
+
+<!-- ── Right Preview Canvas ────────────────────────────────────────────────── -->
+<div class="preview-wrapper" id="previewWrapper">
+
+    <!-- Action Toolbar (Replay, Copy Link, Fullscreen) -->
+    <div class="actions">
+        <button class="action-btn" id="replayBtn" title="Reset Menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="copyBtn" title="Copy Link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M16 21h3a2 2 0 0 2-2v-3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Link copied to clipboard!</div>
+
+    <!-- Nike Stage Container -->
+    <div class="nike-stage">
+
+        <!-- Top Floating Navbar Pill -->
+        <div class="navbar-pill">
+            <a href="#" class="nike-run-logo">
+                <svg class="nike-swoosh" viewBox="0 0 60 22">
+                    <path d="M57.65 0C46.85 7.4 28.52 17.55 12.33 19.34C4.85 20.17 0 17.7 0 13.06C0 7.85 5.56 2.37 13.97 0C7.2 4.14 4.54 8.7 5.76 11.75C6.98 14.8 12.06 14.88 18.28 13.72C33.8 10.82 50.88 2.22 57.65 0Z"/>
+                </svg>
+                RUN
+            </a>
+            <button class="menu-btn" id="menuBtn">MENU</button>
+        </div>
+
+        <!-- Hero Tour Content -->
+        <div class="hero-banner">
+            <div class="hero-title">AFTER DARK TOUR</div>
+            <div class="hero-sub">SEOUL<sup>10K</sup></div>
+            <div class="hero-date">10 MAY 2025</div>
+            <div class="hero-time">6:00PM (KST)</div>
+        </div>
+
+        <!-- Bottom Marathon Crowd Card -->
+        <div class="marathon-card"></div>
+
+        <!-- Expandable Overlay Menu Card -->
+        <div class="overlay-menu" id="overlayMenu">
+            <!-- City Stack List -->
+            <div class="city-stack">
+                <div class="city-item">SYDNEY<sup>21.1k</sup></div>
+                <div class="city-item">MELBOURNE<sup>15.2k</sup></div>
+                <div class="city-item">BRISBANE<sup>10.3k</sup></div>
+                <div class="city-item">MUMBAI<sup>8.4k</sup></div>
+                <div class="city-item">LOS ANGELES<sup>6.5k</sup></div>
+                <div class="city-item">MEXICO CITY<sup>4.6k</sup></div>
+                <div class="city-item">LONDON<sup>2.7k</sup></div>
+            </div>
+
+            <!-- Footer Links Pill -->
+            <div class="footer-pill-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+
+            <!-- Footer Language Pill -->
+            <div class="footer-pill-lang">
+                <button class="lang-btn active">PB</button>
+                <button class="lang-btn">EN</button>
+                <button class="lang-btn">ES</button>
+                <button class="lang-btn">FR</button>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const menuBtn = document.getElementById("menuBtn");
+    const overlayMenu = document.getElementById("overlayMenu");
+    let isOpen = false;
+
+    function toggleMenu() {
+        isOpen = !isOpen;
+        if (isOpen) {
+            overlayMenu.classList.add("active");
+            menuBtn.textContent = "CLOSE";
+        } else {
+            overlayMenu.classList.remove("active");
+            menuBtn.textContent = "MENU";
+        }
+    }
+
+    menuBtn.addEventListener("click", toggleMenu);
+
+    // Language switcher toggle
+    const langBtns = document.querySelectorAll(".lang-btn");
+    langBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            langBtns.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+        });
+    });
+
+    // Reset Menu Toolbar Action
+    document.getElementById("replayBtn").addEventListener("click", () => {
+        if (isOpen) toggleMenu();
+    });
+
+    // Copy Link Toast
+    document.getElementById("copyBtn").addEventListener("click", () => {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            const toast = document.getElementById("toast");
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2000);
+        }).catch(err => console.error("Copy failed", err));
+    });
+
+    // Fullscreen Toggle
+    document.getElementById("fsBtn").addEventListener("click", () => {
+        const elem = document.getElementById("previewWrapper");
+        if (!document.fullscreenElement) {
+            elem.requestFullscreen().catch(err => alert(`Error entering fullscreen: ${err.message}`));
+        } else {
+            document.exitFullscreen();
+        }
+    });
+</script>
+</body>
+</html>
