@@ -1161,8 +1161,8 @@
                             })]
                         }), (0, i.jsxs)(r(), {
                             href: "/components",
-                            className: "group mt-12 md:mt-16 flex cursor-pointer items-center gap-1 text-sm font-semibold transition-all ease-in-out hover:opacity-40",
-                            style: { marginTop: "48px" },
+                            className: "group mt-16 md:mt-24 flex cursor-pointer items-center gap-1 text-sm font-semibold transition-all ease-in-out hover:opacity-40",
+                            style: { marginTop: "80px", marginBottom: "220px" },
                             children: ["Explore all components", " ", (0, i.jsx)("span", {
                                 className: "group-hover:scale-99 transition-all ease-in-out group-hover:translate-x-[3px]",
                                 children: (0, i.jsx)(s.A, {
