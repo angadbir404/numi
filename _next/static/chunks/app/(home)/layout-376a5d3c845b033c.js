@@ -290,29 +290,6 @@
                                             children: [(0, s.jsx)("div", {
                                                 className: "bg-muted4 flex size-8 items-center justify-center rounded-[12px]",
                                                 children: (0, s.jsx)(x.CommandButton, {})
-                                            }), (0, s.jsx)("div", {
-                                                className: "bg-muted4 flex size-8 items-center justify-center rounded-[12px]",
-                                                children: t ? (0, s.jsx)(g.A, {
-                                                    title: "Hide Menu",
-                                                    className: "fc size-full",
-                                                    children: (0, s.jsx)("span", {
-                                                        className: "fc ac size-full cursor-pointer transition-all ease-in-out active:scale-95",
-                                                        onClick: () => i(!1),
-                                                        children: (0, s.jsx)(r.A, {
-                                                            className: "size-4"
-                                                        })
-                                                    })
-                                                }) : (0, s.jsx)(g.A, {
-                                                    title: "Show Menu ",
-                                                    className: "fc size-full",
-                                                    children: (0, s.jsx)("span", {
-                                                        className: "fc ac size-full cursor-pointer transition-all ease-in-out active:scale-95",
-                                                        onClick: () => i(!0),
-                                                        children: (0, s.jsx)(a.A, {
-                                                            className: "size-4"
-                                                        })
-                                                    })
-                                                })
                                             })]
                                         })]
                                     })]
