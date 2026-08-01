@@ -5,7 +5,7 @@
     <meta charSet="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>All Components | NUMI UI</title>
-    <meta name="description" content="Browse all components in Skiper UI." />
+    <meta name="description" content="Browse all components in Numi UI." />
     
     <link rel="preload" href="/_next/static/media/18a837814584453d-s.p.woff" as="font" crossorigin="" type="font/woff" />
     <link rel="preload" href="/_next/static/media/22a5144ee8d83bca-s.p.woff2" as="font" crossorigin="" type="font/woff2" />
@@ -93,8 +93,8 @@
             overflow: hidden !important;
         }
 
-        /* Keep left-heavy thumbnails (e.g. skiper20) anchored left so text isn't cropped */
-        img[data-id="skiper20"] {
+        /* Keep left-heavy thumbnails (e.g. numi20) anchored left so text isn't cropped */
+        img[data-id="numi20"] {
             object-position: left center !important;
         }
 
@@ -137,37 +137,37 @@
     <!-- Component Data & Layout Script -->
     <script>
         const ALL_COMPONENTS = [
-            { id: "skiper1", name: "Anime js scrollbar", desc: "The anime.js landing page is cool af so i've recreated that with framer motion. Shows your scroll position with a cool animated bar and floating cards that pop up as you scroll through different sections.", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/skiper1.mp4" },
-            { id: "skiper2", name: "Dynamic island", desc: "Interactive Dynamic Island with multiple app states", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/skiper2.mp4" },
-            { id: "skiper5", name: "Things drag and scroll", desc: "Drag and scroll interface with smooth physics", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/skiper5.mp4" },
-            { id: "skiper24", name: "Tik tik color list", desc: "Interactive archive scroll animation with dynamic background color transitions and draggable preview images. Features infinite scroll, GSAP animations, and sound effects.", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/skiper24.mp4" },
-            { id: "skiper76", name: "Apple Feature Block", desc: "Interactive iPhone feature showcase with expandable details, color picker, and carousel navigation. Features smooth transitions and responsive design for both mobile and desktop.", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/skiper76.mp4" },
-            { id: "skiper36", name: "Interactive 3D Voxel Painter", desc: "Interactive 3D voxel painter with Three.js that allows users to create and manipulate 3D cubes on a grid. Features real-time mouse interaction, cube placement/removal, camera controls.", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/skiper36.mp4" },
+            { id: "numi1", name: "Anime js scrollbar", desc: "The anime.js landing page is cool af so i've recreated that with framer motion. Shows your scroll position with a cool animated bar and floating cards that pop up as you scroll through different sections.", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/numi1.mp4" },
+            { id: "numi2", name: "Dynamic island", desc: "Interactive Dynamic Island with multiple app states", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/numi2.mp4" },
+            { id: "numi5", name: "Things drag and scroll", desc: "Drag and scroll interface with smooth physics", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/numi5.mp4" },
+            { id: "numi24", name: "Tik tik color list", desc: "Interactive archive scroll animation with dynamic background color transitions and draggable preview images. Features infinite scroll, GSAP animations, and sound effects.", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/numi24.mp4" },
+            { id: "numi76", name: "Apple Feature Block", desc: "Interactive iPhone feature showcase with expandable details, color picker, and carousel navigation. Features smooth transitions and responsive design for both mobile and desktop.", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/numi76.mp4" },
+            { id: "numi36", name: "Interactive 3D Voxel Painter", desc: "Interactive 3D voxel painter with Three.js that allows users to create and manipulate 3D cubes on a grid. Features real-time mouse interaction, cube placement/removal, camera controls.", tier: "free", collection_name: "Out of the box", video_url: "/video/v1/numi36.mp4" },
 
-            { id: "skiper7", name: "Nike preloader", desc: "Brand preloader with Nike-inspired design", tier: "free", collection_name: "Preloaders", video_url: "/video/v1/skiper7.mp4" },
-            { id: "skiper8", name: "Words preloader", desc: "Typography-based preloader with word animations and elegant transitions. Inspired by and adapted from dennissnellenberg.com, this preloader features animated text reveals with curved path animations and smooth transitions between different words in multiple languages first will be english and last punjabi", tier: "free", collection_name: "Preloaders", video_url: "/video/v1/skiper8.mp4" },
-            { id: "skiper10", name: "Double stairs preloader", desc: "Advanced staircase preloader with dual-direction animations and complex timing. Features double staircase animations that move from both top and bottom with synchronized timing and smooth easing functions for a more complex and engaging preloader experience.", tier: "free", collection_name: "Preloaders", video_url: "/video/v1/skiper10.mp4" },
-            { id: "skiper15", name: "Box loading preloader", desc: "Advanced particle system preloader with dynamic motion and interactive elements. Features floating particles that respond to user interaction, creating an immersive loading experience with smooth physics-based animations and customizable particle behaviors.", tier: "free", collection_name: "Preloaders", video_url: "/video/v1/skiper15.mp4" },
+            { id: "numi7", name: "Nike preloader", desc: "Brand preloader with Nike-inspired design", tier: "free", collection_name: "Preloaders", video_url: "/video/v1/numi7.mp4" },
+            { id: "numi8", name: "Words preloader", desc: "Typography-based preloader with word animations and elegant transitions. Inspired by and adapted from dennissnellenberg.com, this preloader features animated text reveals with curved path animations and smooth transitions between different words in multiple languages first will be english and last punjabi", tier: "free", collection_name: "Preloaders", video_url: "/video/v1/numi8.mp4" },
+            { id: "numi10", name: "Double stairs preloader", desc: "Advanced staircase preloader with dual-direction animations and complex timing. Features double staircase animations that move from both top and bottom with synchronized timing and smooth easing functions for a more complex and engaging preloader experience.", tier: "free", collection_name: "Preloaders", video_url: "/video/v1/numi10.mp4" },
+            { id: "numi15", name: "Box loading preloader", desc: "Advanced particle system preloader with dynamic motion and interactive elements. Features floating particles that respond to user interaction, creating an immersive loading experience with smooth physics-based animations and customizable particle behaviors.", tier: "free", collection_name: "Preloaders", video_url: "/video/v1/numi15.mp4" },
                                                                                                 
-            { id: "skiper71", name: "Image reveal", desc: "Image reveal component with smooth mask animations", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/skiper71.mp4" },
-            { id: "skiper16", name: "Card stack scroll", desc: "Stacked cards with scroll-triggered reveal", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/skiper16.mp4" },
-            { id: "skiper17", name: "Card stack with gsap and rotate", desc: "GSAP-powered card stack with rotation", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/skiper17.mp4" },
-            { id: "skiper19", name: "Svg follow scroll", desc: "SVG path animation that follows scroll", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/skiper19.mp4" },
-            { id: "skiper28", name: "3D perspective text", desc: "3D text effects with scroll transformations", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/skiper28.mp4", always_play: true },
+            { id: "numi71", name: "Image reveal", desc: "Image reveal component with smooth mask animations", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/numi71.mp4" },
+            { id: "numi16", name: "Card stack scroll", desc: "Stacked cards with scroll-triggered reveal", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/numi16.mp4" },
+            { id: "numi17", name: "Card stack with gsap and rotate", desc: "GSAP-powered card stack with rotation", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/numi17.mp4" },
+            { id: "numi19", name: "Svg follow scroll", desc: "SVG path animation that follows scroll", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/numi19.mp4" },
+            { id: "numi28", name: "3D perspective text", desc: "3D text effects with scroll transformations", tier: "free", collection_name: "Scroll Effects", video_url: "/video/v1/numi28.mp4", always_play: true },
 
-            { id: "skiper35", name: "Hover expand", desc: "GSAP-powered hover expansion", tier: "free", collection_name: "Crazy Hover", video_url: "/video/v1/skiper35.mp4" },
-            { id: "skiper52", name: "Expand on hover", desc: "A beautiful hover expand gallery with smooth animations and interactive effects.", tier: "free", collection_name: "Crazy Hover", video_url: "/video/v1/skiper52.mp4" },
-            { id: "skiper53", name: "Expand on hover vertical", desc: "A beautiful vertical hover expand gallery with smooth animations and interactive effects.", tier: "free", collection_name: "Crazy Hover", video_url: "/video/v1/skiper53.mp4" },
+            { id: "numi35", name: "Hover expand", desc: "GSAP-powered hover expansion", tier: "free", collection_name: "Crazy Hover", video_url: "/video/v1/numi35.mp4" },
+            { id: "numi52", name: "Expand on hover", desc: "A beautiful hover expand gallery with smooth animations and interactive effects.", tier: "free", collection_name: "Crazy Hover", video_url: "/video/v1/numi52.mp4" },
+            { id: "numi53", name: "Expand on hover vertical", desc: "A beautiful vertical hover expand gallery with smooth animations and interactive effects.", tier: "free", collection_name: "Crazy Hover", video_url: "/video/v1/numi53.mp4" },
 
-            { id: "skiper43", name: "Vercel Tooltip", desc: "Collection of animated icons", tier: "free", collection_name: "Rauno", video_url: "/video/v1/skiper43.mp4" },
-            { id: "skiper41", name: "Progressive Blur", desc: "Progressive blur effect", tier: "free", collection_name: "Rauno", video_url: "/video/v1/skiper41.mp4" },
-            { id: "skiper56", name: "Devouring details", desc: "Devouring details component with hover animations", tier: "paid", collection_name: "Rauno", video_url: "/video/v1/skiper56.mp4" },
-            { id: "skiper13", name: "Nike menu", desc: "Nike-inspired navigation menu", tier: "free", collection_name: "OG NavBars", video_url: "/video/v1/skiper13.1.mp4" },
-            { id: "skiper38", name: "Apple Navbar V001", desc: "Apple-style navigation bar", tier: "free", collection_name: "OG NavBars", video_url: "/video/v1/skiper38.mp4" },
+            { id: "numi43", name: "Vercel Tooltip", desc: "Collection of animated icons", tier: "free", collection_name: "Rauno", video_url: "/video/v1/numi43.mp4" },
+            { id: "numi41", name: "Progressive Blur", desc: "Progressive blur effect", tier: "free", collection_name: "Rauno", video_url: "/video/v1/numi41.mp4" },
+            { id: "numi56", name: "Devouring details", desc: "Devouring details component with hover animations", tier: "paid", collection_name: "Rauno", video_url: "/video/v1/numi56.mp4" },
+            { id: "numi13", name: "Nike menu", desc: "Nike-inspired navigation menu", tier: "free", collection_name: "OG NavBars", video_url: "/video/v1/numi13.1.mp4" },
+            { id: "numi38", name: "Apple Navbar V001", desc: "Apple-style navigation bar", tier: "free", collection_name: "OG NavBars", video_url: "/video/v1/numi38.mp4" },
 
-            { id: "skiper81", name: "AI INPUT 001", desc: "Advanced AI chat interface with file upload, search mode, deep mind mode, and AI model selection. Features smooth animations, image preview, and expandable input controls. and the scroll effect when new messages are added.", tier: "free", collection_name: "AI Inputs", video_url: "/video/v1/skiper81.mp4" },
-            { id: "skiper82", name: "AI INPUT 002", desc: "Minimalist chat input component with colorful gradient animation on message send. Features smooth arrow icon transitions, message bubbles, and satisfying sound effects.", tier: "free", collection_name: "AI Inputs", video_url: "/video/v1/skiper82.mp4" },
-            { id: "skiper83", name: "AI INPUT 003", desc: "AI chat input component with animated mesh gradient background and text shimmer effects. Features perspective transforms, auto-resizing textarea, and loading state transitions.", tier: "free", collection_name: "AI Inputs", video_url: "/video/v1/skiper83.mp4" }
+            { id: "numi81", name: "AI INPUT 001", desc: "Advanced AI chat interface with file upload, search mode, deep mind mode, and AI model selection. Features smooth animations, image preview, and expandable input controls. and the scroll effect when new messages are added.", tier: "free", collection_name: "AI Inputs", video_url: "/video/v1/numi81.mp4" },
+            { id: "numi82", name: "AI INPUT 002", desc: "Minimalist chat input component with colorful gradient animation on message send. Features smooth arrow icon transitions, message bubbles, and satisfying sound effects.", tier: "free", collection_name: "AI Inputs", video_url: "/video/v1/numi82.mp4" },
+            { id: "numi83", name: "AI INPUT 003", desc: "AI chat input component with animated mesh gradient background and text shimmer effects. Features perspective transforms, auto-resizing textarea, and loading state transitions.", tier: "free", collection_name: "AI Inputs", video_url: "/video/v1/numi83.mp4" }
         ];
 
         function renderComponents() {
@@ -220,7 +220,7 @@
             
             const thumbPath = `/video/v1/thumb/${comp.id}.webp`;
             const targetUrl = `/v1/${comp.id}.html`;
-            const isAlwaysPlay = comp.always_play || comp.id === "skiper28";
+            const isAlwaysPlay = comp.always_play || comp.id === "numi28";
 
             const videoHTML = isAlwaysPlay ? `
                 <video class="media-box absolute top-0 left-0 h-full w-full object-cover opacity-100 z-1"
@@ -245,7 +245,7 @@
                         ${badgeHTML}
 
                         <img src="${thumbPath}" 
-                             onerror="if(this.src.includes('/thumb/')){this.src='/video/v1/${comp.id}.webp'}else{this.src='/video/v1/thumb/skiper1.webp'}" 
+                             onerror="if(this.src.includes('/thumb/')){this.src='/video/v1/${comp.id}.webp'}else{this.src='/video/v1/thumb/numi1.webp'}" 
                              alt="${comp.name}" 
                              data-id="${comp.id}"
                              class="media-box h-full w-full object-cover" 

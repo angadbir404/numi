@@ -1057,7 +1057,7 @@
             var h = a(37754),
                 x = a(82746);
             let g = [{
-                    id: "skiper71",
+                    id: "numi71",
                     name: "Image reveal",
                     desc: "Image component with reveal animations and smooth transitions",
                     tier: "free",
@@ -1065,9 +1065,9 @@
                     theme: "dark",
                     dependencies: ["framer-motion"],
                     tags: ["image", "reveal", "animation", "transitions"],
-                    video_url: "/video/v1/skiper71.mp4"
+                    video_url: "/video/v1/numi71.mp4"
                 }, {
-                    id: "skiper6",
+                    id: "numi6",
                     name: "Hover members",
                     desc: "Team member showcase with creative hover effects and image reveals",
                     tier: "free",
@@ -1075,9 +1075,9 @@
                     theme: "dark",
                     dependencies: ["framer-motion"],
                     tags: ["hover", "team", "members", "gallery", "reveal"],
-                    video_url: "/video/v1/skiper6.mp4"
+                    video_url: "/video/v1/numi6.mp4"
                 }, {
-                    id: "skiper5",
+                    id: "numi5",
                     name: "Things drag and scroll",
                     desc: "Drag and scroll interface with smooth physics and momentum-based interactions",
                     tier: "free",
@@ -1085,9 +1085,9 @@
                     theme: "light",
                     dependencies: ["framer-motion"],
                     tags: ["drag", "scroll", "physics", "interaction", "featured"],
-                    video_url: "/video/v1/skiper5.mp4"
+                    video_url: "/video/v1/numi5.mp4"
                 }, {
-                    id: "skiper56",
+                    id: "numi56",
                     name: "Devouring details sign in",
                     desc: "Innovative sign-in form with progressive detail reveal and smooth animations",
                     tier: "free",
@@ -1095,9 +1095,9 @@
                     theme: "light",
                     dependencies: ["framer-motion"],
                     tags: ["rauno", "signin", "form", "progressive", "details", "featured"],
-                    video_url: "/video/v1/skiper56.mp4"
+                    video_url: "/video/v1/numi56.mp4"
                 }, {
-                    id: "skiper2",
+                    id: "numi2",
                     name: "Dynamic island",
                     desc: "Interactive Dynamic Island with multiple app states and smooth transitions, inspired by iOS",
                     tier: "free",
@@ -1105,9 +1105,9 @@
                     theme: "dark",
                     dependencies: ["framer-motion", "lucide-react"],
                     tags: ["mobile", "dynamic-island", "ios", "interactive", "featured"],
-                    video_url: "/video/v1/skiper2.mp4"
+                    video_url: "/video/v1/numi2.mp4"
                 }, {
-                    id: "skiper43",
+                    id: "numi43",
                     name: "Vercel Tooltip",
                     desc: "Collection of animated icons inspired by Vercel's design system",
                     tier: "free",
@@ -1115,9 +1115,9 @@
                     theme: "light",
                     dependencies: ["framer-motion", "lucide-react"],
                     tags: ["vercel", "icons", "animated", "design-system", "featured"],
-                    video_url: "/video/v1/skiper43.mp4"
+                    video_url: "/video/v1/numi43.mp4"
                 }, {
-                    id: "skiper22",
+                    id: "numi22",
                     name: "Aave token swap",
                     desc: "Token swap interface inspired by Aave with price calculations and animations",
                     tier: "free",
@@ -1125,7 +1125,7 @@
                     theme: "dark",
                     dependencies: ["framer-motion"],
                     tags: ["web3", "aave", "swap", "token", "defi"],
-                    video_url: "/video/v1/skiper22.mp4"
+                    video_url: "/video/v1/numi22.mp4"
                 }],
                 v = () => {
                     var e, t, a, n, o, l, c, d;

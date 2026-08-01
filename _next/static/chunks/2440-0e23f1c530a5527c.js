@@ -944,7 +944,7 @@
                     keywords: ["signin", "signup", "register", "account", "access", "user"]
                 }, {
                     name: "Get started",
-                    href: "/v1/skiper1",
+                    href: "/v1/numi1",
                     description: "Get started",
                     keywords: ["preview", "view"]
                 }],
