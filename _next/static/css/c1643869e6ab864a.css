@@ -4058,7 +4058,7 @@
         }
     }
     .bg-blue {
-        background-color: oklch(.6 .25 260)
+        background-color: #000000 !important;
     }
     .bg-blue-400 {
         background-color: var(--color-blue-400)

@@ -852,21 +852,21 @@
                                 duration: 1,
                                 ease: "easeOut"
                             },
-                            className: "mt-10 md:mt-14 flex flex-col items-center justify-center gap-2 md:flex-row",
+                            className: "mt-20 md:mt-24 flex flex-col items-center justify-center gap-2 md:flex-row",
                             children: [(0, i.jsx)(l(), {
                                 href: "/components",
                                 className: "fc",
                                 children: (0, i.jsx)(s.P.div, {
                                     initial: {
-                                        padding: "0px 20px "
+                                        padding: "0px 24px "
                                     },
                                     whileHover: {
                                         padding: "0px 32px "
                                     },
                                     whileTap: {
-                                        padding: "0px 20px "
+                                        padding: "0px 24px "
                                     },
-                                    className: "fc bg-blue h-12 w-fit cursor-pointer rounded-2xl text-[15px] font-medium text-white",
+                                    className: "fc bg-black h-12 w-fit cursor-pointer rounded-2xl text-[15px] font-medium text-white shadow-lg",
                                     children: "Browse Components"
                                 })
                             })]
