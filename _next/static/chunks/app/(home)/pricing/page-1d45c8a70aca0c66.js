@@ -362,14 +362,12 @@
                                 ease: "easeInOut"
                             },
                             className: "fc lg:z-19 relative mx-auto w-fit scale-100 cursor-pointer",
-                            children: [(0, a.jsx)(z.FI.Badge, {
-                                className: "opacity-50"
-                            }), (0, a.jsx)("img", {
-                                src: (0, u.r)("/logos/logo.svg"),
-                                alt: "the-numi-ui-logo",
-                                className: "r absolute mb-1",
-                                width: 52,
-                                height: 52
+                            children: [(0, a.jsx)("img", {
+                                src: "/images/footer/numi-badge.png",
+                                alt: "NUMI Badge",
+                                className: "w-[135px] h-auto object-contain",
+                                width: 135,
+                                height: 135
                             })]
                         }), (0, a.jsxs)("div", {
                             className: "fcc gap-[30px] text-center",

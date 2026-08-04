@@ -1,3 +1,5 @@
+
+
 "use strict";
 (() => {
     function e(e) {
@@ -12,10 +14,10 @@
     function t() {
         return !!(navigator.webdriver || navigator.userAgent.includes("Headless"))
     }
-    var n, a, r, i, o = (r = () => {}, () => (r && (i = r(r = 0)), i));
+    var n, a, r, i, o = (r = () => { }, () => (r && (i = r(r = 0)), i));
     (n = () => {
         o(),
-            function() {
+            function () {
                 var n;
                 let a = e => e,
                     r = document,
@@ -30,7 +32,7 @@
                     f = !0;
 
                 function d(e, t) {
-                    return e[`${t}Endpoint`] || ("endpoint" in e ? `${e.endpoint}/${t}` : `${null!=i&&i.src.includes("/va/")?"/va":"/_vercel/insights"}/${t}`)
+                    return e[`${t}Endpoint`] || ("endpoint" in e ? `${e.endpoint}/${t}` : `${null != i && i.src.includes("/va/") ? "/va" : "/_vercel/insights"}/${t}`)
                 }
                 async function h(e) {
                     if (e && !Array.isArray(e)) return {
@@ -42,7 +44,7 @@
                         a = n.pathname.split("/"),
                         o = a.pop();
                     return o && a.push("flags", o), n.pathname = a.join("/"),
-                        import (n.href).then(n => n.gather(t, e))
+                        import(n.href).then(n => n.gather(t, e))
                 }
                 async function v({
                     type: t,
@@ -76,7 +78,7 @@
                                 en: n.name,
                                 ed: n.data
                             },
-                            f: await h(null == i ? void 0 : i.flags).catch(() => {})
+                            f: await h(null == i ? void 0 : i.flags).catch(() => { })
                         };
                     try {
                         await fetch("pageview" === t ? l : s, {
@@ -87,7 +89,7 @@
                             },
                             body: JSON.stringify(y)
                         })
-                    } catch (g) {}
+                    } catch (g) { }
                 }
                 async function w(e = {}) {
                     return v({
@@ -114,7 +116,7 @@
                     await fetch(u, {
                         method: "GET",
                         keepalive: !0
-                    }).catch(() => {})
+                    }).catch(() => { })
                 }
 
                 function m(e) {
@@ -128,7 +130,7 @@
                 let k = e(),
                     S = () => {
                         var e;
-                        window.va = function(e, t) {
+                        window.va = function (e, t) {
                             "beforeSend" === e ? a = t : "event" === e ? t && y(t.name, t.data, t.options) : "pageview" === e && t && (t.route && (c = t.route), t.path && (p = t.path), w({
                                 withReferrer: f
                             }), f = !1), "enableCookie" === e && g()
@@ -142,12 +144,12 @@
                         withReferrer: !0
                     });
                     let t = history.pushState.bind(history);
-                    history.pushState = function(...n) {
+                    history.pushState = function (...n) {
                         t(...n);
                         try {
                             R(n[2]), k = e()
-                        } catch (a) {}
-                    }, window.addEventListener("popstate", function() {
+                        } catch (a) { }
+                    }, window.addEventListener("popstate", function () {
                         R(e()), k = e()
                     })
                 })()

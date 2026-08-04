@@ -497,7 +497,10 @@
                         })]
                     }), (0, i.jsx)("div", {
                         className: "group mt-[20px] flex cursor-pointer items-center gap-1 text-sm transition-all ease-out",
-                        children: (0, i.jsxs)("span", {
+                        children: (0, i.jsxs)("a", {
+                            href: "https://github.com/angadbir404/numi.git",
+                            target: "_blank",
+                            rel: "noopener noreferrer",
                             className: "flex items-center gap-1 pl-1 font-semibold hover:opacity-40",
                             children: ["Coming soon", " ", (0, i.jsx)("span", {
                                 className: "group-hover:scale-99 transition-all ease-out group-hover:translate-x-[3px]",
@@ -1213,8 +1216,10 @@
                         })]
                     }), (0, i.jsxs)("div", {
                         className: "fc relative mt-[-30px] h-[300px] w-screen gap-3 sm:mt-[34px]",
-                        children: [(0, i.jsx)(o(), {
-                            href: "/components",
+                        children: [(0, i.jsx)("a", {
+                            href: "https://github.com/angadbir404/numi.git",
+                            target: "_blank",
+                            rel: "noopener noreferrer",
                             className: "fc",
                             children: (0, i.jsxs)(n.P.div, {
                                 onMouseEnter: r,
@@ -1223,21 +1228,19 @@
                                     rotateY: 360
                                 },
                                 initial: {
-                                    rotateY: 180
+                                    rotateY: 0
                                 },
                                 transition: {
                                     duration: .5,
                                     ease: "easeInOut"
                                 },
                                 className: "fc sm:scale-85 relative z-10 scale-75 cursor-pointer lg:scale-100",
-                                children: [(0, i.jsx)(u.FI.Badge, {
-                                    className: "opacity-50"
-                                }), (0, i.jsx)("img", {
-                                    src: (0, c.r)("/logos/logo.svg"),
-                                    alt: "the-numi-ui-logo",
-                                    className: "r absolute mb-1",
-                                    width: 52,
-                                    height: 52
+                                children: [(0, i.jsx)("img", {
+                                    src: "/images/footer/numi-badge.png",
+                                    alt: "NUMI Badge",
+                                    className: "w-[135px] h-auto object-contain",
+                                    width: 135,
+                                    height: 135
                                 })]
                             })
                         }), (0, i.jsxs)(n.P.div, {

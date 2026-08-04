@@ -90,10 +90,12 @@
                                 className: "flex items-center justify-between",
                                 children: [(0, r.jsxs)("div", {
                                     className: "fc gap-2",
-                                    children: [(0, r.jsx)(y.FI.Badge, {}), (0, r.jsx)("img", {
-                                        src: "/logos/logo.svg",
-                                        alt: "Logo",
-                                        className: "size-13 absolute mb-1"
+                                    children: [(0, r.jsx)("img", {
+                                        src: "/images/footer/numi-badge.png",
+                                        alt: "NUMI Badge",
+                                        className: "w-[135px] h-auto object-contain",
+                                        width: 135,
+                                        height: 135
                                     })]
                                 }), (0, r.jsx)("button", {
                                     onClick: i,
