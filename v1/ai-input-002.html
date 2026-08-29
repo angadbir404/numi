@@ -383,6 +383,24 @@
             opacity: 1;
             transform: translate(-50%, 0) scale(1);
         }
+    
+        /* ── Full Screen Mode & Toolbar Icons ────────────────────────────────── */
+        .preview-wrapper.fullscreen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 99999 !important;
+            border-radius: 0 !important;
+        }
+        .preview-wrapper.fullscreen .fs-icon-expand {
+            display: none !important;
+        }
+        .preview-wrapper.fullscreen .fs-icon-shrink {
+            display: block !important;
+        }
+
     </style>
 </head>
 <body>
@@ -424,16 +442,24 @@
                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
             </svg>
         </button>
-        <button class="action-btn" id="copyBtn" title="Copy Link">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <button class="action-btn" id="copyBtn" title="Copy Component Code" onclick="copyComponentCode(this, event)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
+            </svg>
+        </button>
+        <button class="action-btn" id="fsBtn" title="Full Screen View" onclick="toggleFullScreen(this, event)">
+            <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            </svg>
+            <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
             </svg>
         </button>
         
     </div>
 
     <!-- Toast Notification -->
-    <div class="toast" id="toast">Link copied to clipboard!</div>
+    
 
     <!-- Chat Messages Scroll Stream Area -->
     <div class="chat-scroll-stream" id="chatStream">
@@ -671,5 +697,210 @@
             onSuccess();
         }
     </script>
+
+<!-- ── Fullscreen & Copy Component Code Handlers ────────────────────────── -->
+<script>
+function toggleFullScreen(btn, event) {
+    if (event) event.stopPropagation();
+    const wrapper = document.getElementById("previewWrapper") || (btn ? btn.closest(".preview-wrapper") : null);
+    if (!wrapper) return;
+
+    wrapper.classList.toggle("fullscreen");
+    const isFS = wrapper.classList.contains("fullscreen");
+    
+    const fsBtn = btn || document.getElementById("fsBtn");
+    if (fsBtn) {
+        fsBtn.title = isFS ? "Shrink View" : "Full Screen View";
+        const expandIcon = fsBtn.querySelector(".fs-icon-expand");
+        const shrinkIcon = fsBtn.querySelector(".fs-icon-shrink");
+        if (expandIcon && shrinkIcon) {
+            expandIcon.style.display = isFS ? "none" : "block";
+            shrinkIcon.style.display = isFS ? "block" : "none";
+        }
+    }
+
+    if (isFS) {
+        if (!document.fullscreenElement && wrapper.requestFullscreen) {
+            wrapper.requestFullscreen().catch(() => {});
+        }
+    } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+        }
+    }
+}
+
+document.addEventListener("fullscreenchange", () => {
+    const wrapper = document.getElementById("previewWrapper");
+    const fsBtn = document.getElementById("fsBtn");
+    if (wrapper && !document.fullscreenElement && wrapper.classList.contains("fullscreen")) {
+        wrapper.classList.remove("fullscreen");
+        if (fsBtn) {
+            fsBtn.title = "Full Screen View";
+            const expandIcon = fsBtn.querySelector(".fs-icon-expand");
+            const shrinkIcon = fsBtn.querySelector(".fs-icon-shrink");
+            if (expandIcon && shrinkIcon) {
+                expandIcon.style.display = "block";
+                shrinkIcon.style.display = "none";
+            }
+        }
+    }
+});
+
+function copyComponentCode(btn, event) {
+    if (event) event.stopPropagation();
+    const wrapper = document.getElementById("previewWrapper") || (btn ? btn.closest(".preview-wrapper") : null) || document.querySelector(".preview-wrapper");
+    if (!wrapper) return;
+
+    // Ensure no toast box element exists or appears anywhere on screen
+    document.querySelectorAll("#toast, .toast, #copyToast, .copy-toast").forEach(el => el.remove());
+
+    // 1. Clone preview wrapper & remove actions overlay
+    const clone = wrapper.cloneNode(true);
+    clone.querySelectorAll(".actions, .toast, .copy-toast, .action-btn, #toast, #copyToast").forEach(el => el.remove());
+    let htmlSnippet = clone.innerHTML.trim().replace(/^\s*[\r\n]/gm, '');
+
+    // 2. Extract CDN dependencies (<link> and <script src="...">) from head
+    let cdnTags = [];
+    document.querySelectorAll("head link[rel='stylesheet'], head script[src]").forEach(el => {
+        const url = el.src || el.href || "";
+        if (url.includes("cdn") || url.includes("cdnjs") || url.includes("fonts") || url.includes("tailwindcss") || url.includes("font-awesome") || url.includes("unpkg")) {
+            cdnTags.push(el.outerHTML);
+        }
+    });
+
+    // 3. Extract component CSS styles from <style> blocks
+    let styleSnippet = "";
+    document.querySelectorAll("style").forEach(styleEl => {
+        let css = styleEl.innerHTML;
+        css = css.replace(/\.sidebar\s*\{[^}]*\}/gi, '');
+        css = css.replace(/\.actions\s*\{[^}]*\}/gi, '');
+        css = css.replace(/\.copy-prompt-btn\s*\{[^}]*\}/gi, '');
+        css = css.replace(/\.action-btn\s*\{[^}]*\}/gi, '');
+        css = css.replace(/\.toast\s*\{[^}]*\}/gi, '');
+        styleSnippet += css + "\n";
+    });
+    styleSnippet = styleSnippet.trim();
+
+    // 4. Extract component interactive JS from <script> tags
+    let scriptSnippet = "";
+    document.querySelectorAll("script:not([src])").forEach(scriptEl => {
+        let js = scriptEl.innerHTML;
+        if (js.includes("copyComponentCode") || js.includes("toggleFullScreen") || js.includes("copyPromptText")) {
+            js = js.replace(/function copyComponentCode[\s\S]*?^}/gm, '');
+            js = js.replace(/function toggleFullScreen[\s\S]*?^}/gm, '');
+            js = js.replace(/function fallbackCopyText[\s\S]*?^}/gm, '');
+            js = js.replace(/function showCodeToast[\s\S]*?^}/gm, '');
+            js = js.replace(/function copyPromptText[\s\S]*?^}/gm, '');
+        }
+        if (js.trim().length > 0) {
+            scriptSnippet += js + "\n";
+        }
+    });
+    scriptSnippet = scriptSnippet.trim();
+
+    // 5. Assemble fully working component code
+    let completeCode = "";
+    if (cdnTags.length > 0) {
+        completeCode += "<!-- External Dependencies -->\n" + cdnTags.join("\n") + "\n\n";
+    }
+    if (styleSnippet) {
+        completeCode += "<style>\n" + styleSnippet + "\n</style>\n\n";
+    }
+    completeCode += "<!-- Component HTML -->\n" + htmlSnippet + "\n";
+    if (scriptSnippet) {
+        completeCode += "\n<!-- Component Script -->\n<script>\n" + scriptSnippet + "\n<" + "/script>";
+    }
+
+    // Direct in-place button visual feedback only (NO BOX / NO TOAST)
+    function onSuccess() {
+        const copyButton = btn || document.getElementById("copyBtn");
+        if (copyButton) {
+            const origHTML = copyButton.innerHTML;
+            const origTitle = copyButton.title;
+            copyButton.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><polyline points="20 6 9 17 4 12"/></svg>`;
+            copyButton.title = "Copied!";
+            copyButton.classList.add("copied");
+            setTimeout(() => {
+                copyButton.innerHTML = origHTML;
+                copyButton.title = origTitle;
+                copyButton.classList.remove("copied");
+            }, 1500);
+        }
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(completeCode).then(onSuccess).catch(() => {
+            fallbackCopyText(completeCode, onSuccess);
+        });
+    } else {
+        fallbackCopyText(completeCode, onSuccess);
+    }
+}
+
+function fallbackCopyText(text, onSuccess) {
+    try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        textarea.style.top = "-9999px";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+    } catch (e) {
+        console.error("Fallback copy error:", e);
+    }
+    if (onSuccess) onSuccess();
+}
+
+function showCodeToast() {
+        let toast = document.getElementById("toast") || document.getElementById("copyToast");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.className = "toast";
+            toast.id = "toast";
+            document.body.appendChild(toast);
+        }
+        const origText = toast.innerText;
+        toast.innerText = "Component code copied to clipboard!";
+        toast.classList.add("show");
+        setTimeout(() => {
+            toast.classList.remove("show");
+            setTimeout(() => { toast.innerText = origText; }, 300);
+        }, 2000);
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(codeSnippet).then(showCodeToast).catch(() => {
+            fallbackCopyText(codeSnippet, showCodeToast);
+        });
+    } else {
+        fallbackCopyText(codeSnippet, showCodeToast);
+    }
+}
+
+function fallbackCopyText(text, onSuccess) {
+    try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        textarea.style.top = "-9999px";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+    } catch (e) {
+        console.error("Fallback copy error:", e);
+    }
+    if (onSuccess) onSuccess();
+}
+</script>
+
 </body>
 </html>
