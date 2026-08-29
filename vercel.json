@@ -1,22 +1,9 @@
 {
-  "version": 2,
   "cleanUrls": true,
   "trailingSlash": false,
-  "routes": [
-    {
-      "src": "/pricing/?$",
-      "dest": "/index.html"
-    },
-    {
-      "src": "/components/?$",
-      "dest": "/components.html"
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/v1/([^/.]+)/?$",
-      "dest": "/v1/$1.html"
-    }
+  "rewrites": [
+    { "source": "/pricing", "destination": "/index.html" },
+    { "source": "/components", "destination": "/components.html" },
+    { "source": "/v1/:path*", "destination": "/v1/:path*.html" }
   ]
 }
